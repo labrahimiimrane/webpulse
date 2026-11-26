@@ -8,6 +8,15 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { runPageSpeed } from "@/lib/pagespeed/client";
 import { getErrorCopy } from "@/lib/pagespeed/error-copy";
+import { cn } from "@/lib/utils";
+import {
+  CATEGORY_LABEL,
+  CATEGORY_ORDER,
+  extractCategoryScores,
+  scoreRating,
+  type CategoryScores,
+  type Rating,
+} from "@/lib/report/scores";
 import { parseStrategy, parseWebsiteUrl, type Strategy } from "@/lib/website-url";
 
 // PSI can take up to the client's 60 s timeout; leave headroom for rendering.
@@ -16,6 +25,20 @@ export const maxDuration = 90;
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
 const DEVICE_LABEL: Record<Strategy, string> = { mobile: "Mobile", desktop: "Desktop" };
+
+const RATING_LABEL: Record<Rating, string> = {
+  good: "Good",
+  "needs-improvement": "Needs improvement",
+  poor: "Poor",
+  unavailable: "Unavailable",
+};
+
+const RATING_MARKER: Record<Rating, string> = {
+  good: "bg-good",
+  "needs-improvement": "bg-ni",
+  poor: "bg-poor",
+  unavailable: "border border-dashed border-na",
+};
 
 // Minimal analysis result until features 6-9 add scores, metrics and the full report.
 async function ReportResult({ searchParams }: { searchParams: SearchParams }) {
@@ -56,6 +79,7 @@ async function ReportResult({ searchParams }: { searchParams: SearchParams }) {
 
   const lighthouse = result.data.lighthouseResult;
   const finalUrl = lighthouse.finalDisplayedUrl ?? lighthouse.finalUrl ?? lighthouse.requestedUrl;
+  const scores = extractCategoryScores(result.data);
 
   return (
     <Card className="gap-0 p-6">
@@ -71,9 +95,34 @@ async function ReportResult({ searchParams }: { searchParams: SearchParams }) {
         <dt className="text-muted-foreground">Fetched</dt>
         <dd className="font-mono">{lighthouse.fetchTime}</dd>
       </dl>
+      <ScoreList scores={scores} />
       <p className="mb-4 text-sm text-muted-foreground">The full report is coming in a later update.</p>
       <BackHome />
     </Card>
+  );
+}
+
+// Minimal score display; feature 9 replaces it with score cards.
+function ScoreList({ scores }: { scores: CategoryScores }) {
+  return (
+    <dl aria-label="Category scores" className="mb-4 grid grid-cols-[auto_auto_1fr] items-center gap-x-4 gap-y-1.5 border-t pt-4 text-sm">
+      {CATEGORY_ORDER.map((key) => {
+        const score = scores[key];
+        const rating = scoreRating(score);
+        return (
+          <div key={key} className="contents">
+            <dt className="text-muted-foreground">{CATEGORY_LABEL[key]}</dt>
+            <dd className={cn("font-mono font-semibold", score === null && "font-normal text-muted-foreground")}>
+              {score === null ? "Unavailable" : score}
+            </dd>
+            <dd className="inline-flex items-center gap-1.5 text-muted-foreground">
+              <span className={cn("size-2 shrink-0 rounded-full", RATING_MARKER[rating])} aria-hidden="true" />
+              {score === null ? "" : RATING_LABEL[rating]}
+            </dd>
+          </div>
+        );
+      })}
+    </dl>
   );
 }
 
