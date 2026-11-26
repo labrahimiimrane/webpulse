@@ -3,6 +3,8 @@ import { Suspense, type ReactNode } from "react";
 import { ArrowLeft, CircleAlert, Monitor, Smartphone } from "lucide-react";
 import { Container } from "@/components/layout/Container";
 import { AnalysisLoading } from "@/components/report/AnalysisLoading";
+import { LabMetrics } from "@/components/report/LabMetrics";
+import { RatingIndicator } from "@/components/report/RatingIndicator";
 import { RetryButton } from "@/components/report/RetryButton";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -15,8 +17,8 @@ import {
   extractCategoryScores,
   scoreRating,
   type CategoryScores,
-  type Rating,
 } from "@/lib/report/scores";
+import { extractLabMetrics } from "@/lib/report/metrics";
 import { parseStrategy, parseWebsiteUrl, type Strategy } from "@/lib/website-url";
 
 // PSI can take up to the client's 60 s timeout; leave headroom for rendering.
@@ -26,19 +28,6 @@ type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
 const DEVICE_LABEL: Record<Strategy, string> = { mobile: "Mobile", desktop: "Desktop" };
 
-const RATING_LABEL: Record<Rating, string> = {
-  good: "Good",
-  "needs-improvement": "Needs improvement",
-  poor: "Poor",
-  unavailable: "Unavailable",
-};
-
-const RATING_MARKER: Record<Rating, string> = {
-  good: "bg-good",
-  "needs-improvement": "bg-ni",
-  poor: "bg-poor",
-  unavailable: "border border-dashed border-na",
-};
 
 // Minimal analysis result until features 6-9 add scores, metrics and the full report.
 async function ReportResult({ searchParams }: { searchParams: SearchParams }) {
@@ -80,8 +69,10 @@ async function ReportResult({ searchParams }: { searchParams: SearchParams }) {
   const lighthouse = result.data.lighthouseResult;
   const finalUrl = lighthouse.finalDisplayedUrl ?? lighthouse.finalUrl ?? lighthouse.requestedUrl;
   const scores = extractCategoryScores(result.data);
+  const labMetrics = extractLabMetrics(result.data);
 
   return (
+    <>
     <Card className="gap-0 p-6">
       <p className="font-mono text-xs text-muted-foreground">Analysis received</p>
       <h1 className="mt-1 mb-3 font-mono text-xl font-semibold tracking-tight break-all">{finalUrl}</h1>
@@ -99,6 +90,8 @@ async function ReportResult({ searchParams }: { searchParams: SearchParams }) {
       <p className="mb-4 text-sm text-muted-foreground">The full report is coming in a later update.</p>
       <BackHome />
     </Card>
+    <LabMetrics metrics={labMetrics} strategy={strategy} />
+    </>
   );
 }
 
@@ -115,9 +108,8 @@ function ScoreList({ scores }: { scores: CategoryScores }) {
             <dd className={cn("font-mono font-semibold", score === null && "font-normal text-muted-foreground")}>
               {score === null ? "Unavailable" : score}
             </dd>
-            <dd className="inline-flex items-center gap-1.5 text-muted-foreground">
-              <span className={cn("size-2 shrink-0 rounded-full", RATING_MARKER[rating])} aria-hidden="true" />
-              {score === null ? "" : RATING_LABEL[rating]}
+            <dd>
+              <RatingIndicator rating={rating} hideLabel={score === null} />
             </dd>
           </div>
         );
