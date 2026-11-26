@@ -19,7 +19,7 @@ Start with your first real slice of functionality.
 ### Core website
 
 - [x] 1. **Landing Page** - Create a professional homepage introducing WebPulse, its benefits, and website analysis functionality.
-- [ ] 2. **Website URL Input** - Build a URL input component with validation, URL normalization, and analysis submission.
+- [x] 2. **Website URL Input** - Build a URL input component with validation, URL normalization, and analysis submission.
 - [ ] 3. **Responsive Application Layout** - Implement reusable layouts, navigation, and responsive page structure.
 
 ### Website analysis

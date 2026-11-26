@@ -1,8 +1,6 @@
-import { ArrowRight, Check, Globe } from "lucide-react";
+import { Check } from "lucide-react";
+import { AnalyzeForm } from "@/components/landing/AnalyzeForm";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 
 const TRUST_POINTS = ["No sign-up", "Real Lighthouse data", "Mobile & desktop"];
 
@@ -27,30 +25,7 @@ export function Hero() {
           plain-language fixes you can act on today.
         </p>
 
-        {/* Presentational only. Feature 2 adds validation and submission. */}
-        <Card
-          id="analyze"
-          className="mx-auto max-w-170 scroll-mt-24 gap-0 p-2 shadow-lg shadow-foreground/5"
-        >
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <div className="flex flex-1 items-center gap-2 rounded-lg px-3 has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
-              <Globe className="size-4 shrink-0 text-faint" aria-hidden="true" />
-              <Input
-                id="website-url"
-                type="text"
-                inputMode="url"
-                autoComplete="url"
-                placeholder="https://your-website.com"
-                aria-label="Website URL"
-                className="h-11 border-0 bg-transparent px-0 text-base shadow-none focus-visible:ring-0 md:text-base dark:bg-transparent"
-              />
-            </div>
-            <Button type="button" size="lg" className="h-11 px-6">
-              Analyze website
-              <ArrowRight aria-hidden="true" />
-            </Button>
-          </div>
-        </Card>
+        <AnalyzeForm />
 
         <ul className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
           {TRUST_POINTS.map((point) => (

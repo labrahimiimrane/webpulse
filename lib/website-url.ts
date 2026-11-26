@@ -1,0 +1,58 @@
+import { z } from "zod";
+
+export const URL_MESSAGES = {
+  empty: "Enter a website address.",
+  unparseable: "Enter a valid website address, like example.com.",
+  protocol: "Only http:// and https:// addresses can be analyzed.",
+  credentials: "Remove the username and password from the address.",
+  notPublic: "Enter a public website address, like example.com.",
+} as const;
+
+const HAS_SCHEME = /^[a-z][a-z0-9+.-]*:\/\//i;
+const IPV4 = /^\d{1,3}(\.\d{1,3}){3}$/;
+
+function isPublicHostname(hostname: string): boolean {
+  if (hostname === "localhost" || hostname.endsWith(".localhost")) return false;
+  if (hostname.startsWith("[")) return false; // IPv6 literal
+  if (IPV4.test(hostname)) return false;
+  return hostname.includes(".");
+}
+
+/** Validates a user-typed website address and normalizes it to a canonical URL string. */
+export const websiteUrlSchema = z
+  .string()
+  .trim()
+  .min(1, URL_MESSAGES.empty)
+  .transform((value, ctx) => {
+    const fail = (message: string) => {
+      ctx.addIssue({ code: "custom", message });
+      return z.NEVER;
+    };
+
+    let url: URL;
+    try {
+      url = new URL(HAS_SCHEME.test(value) ? value : `https://${value}`);
+    } catch {
+      return fail(URL_MESSAGES.unparseable);
+    }
+
+    if (url.protocol !== "http:" && url.protocol !== "https:") return fail(URL_MESSAGES.protocol);
+    if (url.username || url.password) return fail(URL_MESSAGES.credentials);
+    if (!isPublicHostname(url.hostname)) return fail(URL_MESSAGES.notPublic);
+
+    url.hash = "";
+    return url.href;
+  });
+
+export type ParsedWebsiteUrl = { ok: true; url: string } | { ok: false; error: string };
+
+export function parseWebsiteUrl(input: string): ParsedWebsiteUrl {
+  const result = websiteUrlSchema.safeParse(input);
+  if (result.success) return { ok: true, url: result.data };
+  return { ok: false, error: result.error.issues[0]?.message ?? URL_MESSAGES.unparseable };
+}
+
+/** The report URL contract: `/report?url=<encoded normalized URL>`. */
+export function buildReportHref(url: string): string {
+  return `/report?${new URLSearchParams({ url })}`;
+}
