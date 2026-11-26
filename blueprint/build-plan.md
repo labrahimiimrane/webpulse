@@ -24,7 +24,7 @@ Start with your first real slice of functionality.
 
 ### Website analysis
 
-- [ ] 4. **PageSpeed Insights API Integration** - Create a secure server-side integration with Google PageSpeed Insights API.
+- [x] 4. **PageSpeed Insights API Integration** - Create a secure server-side integration with Google PageSpeed Insights API.
 - [ ] 5. **Analysis Request Handling** - Support Mobile and Desktop analysis, loading states, request validation, and API error handling.
 - [ ] 6. **Audit Score Processing** - Extract and normalize Performance, Accessibility, SEO, and Best Practices scores.
 - [ ] 7. **Performance Metrics** - Extract and display LCP, FCP, CLS, TBT, and Speed Index.
