@@ -33,7 +33,7 @@ Start with your first real slice of functionality.
 ### Audit results
 
 - [x] 9. **Audit Results Overview** - Display the analyzed URL, analysis metadata, category scores, and overall report summary.
-- [ ] 10. **Detailed Audit Results** - Display passed audits, failed audits, and opportunities for improvement.
+- [x] 10. **Detailed Audit Results** - Display passed audits, failed audits, and opportunities for improvement.
 - [ ] 11. **Audit Category Navigation** - Organize audit results into Performance, Accessibility, SEO, and Best Practices.
 - [ ] 12. **Audit Details** - Allow users to expand audit items and view descriptions, metric information, and relevant details.
 - [ ] 13. **Recommendations** - Present actionable recommendations with explanations and relevant documentation links.

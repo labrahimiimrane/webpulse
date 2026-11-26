@@ -2,6 +2,7 @@ import { Suspense, type ReactNode } from "react";
 import { CircleAlert } from "lucide-react";
 import { Container } from "@/components/layout/Container";
 import { AnalysisLoading } from "@/components/report/AnalysisLoading";
+import { AuditResults } from "@/components/report/AuditResults";
 import { FieldData } from "@/components/report/FieldData";
 import { LabMetrics } from "@/components/report/LabMetrics";
 import { BackHome, DeviceLabel, ReportHeader } from "@/components/report/ReportHeader";
@@ -10,6 +11,7 @@ import { ScoreCards, SummaryBanner } from "@/components/report/ScoreCards";
 import { Card } from "@/components/ui/card";
 import { runPageSpeed } from "@/lib/pagespeed/client";
 import { getErrorCopy } from "@/lib/pagespeed/error-copy";
+import { extractAudits } from "@/lib/report/audits";
 import { extractFieldData } from "@/lib/report/field";
 import { extractLabMetrics } from "@/lib/report/metrics";
 import { extractCategoryScores } from "@/lib/report/scores";
@@ -73,6 +75,7 @@ async function ReportResult({ searchParams }: { searchParams: SearchParams }) {
       <ScoreCards scores={scores} />
       <LabMetrics metrics={extractLabMetrics(result.data)} strategy={strategy} />
       <FieldData data={extractFieldData(result.data)} />
+      <AuditResults results={extractAudits(result.data)} />
     </>
   );
 }

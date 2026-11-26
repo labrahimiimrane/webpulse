@@ -15,7 +15,7 @@ export const CATEGORY_LABEL: Record<CategoryKey, string> = {
   seo: "SEO",
 };
 
-const PSI_CATEGORY_KEY: Record<CategoryKey, string> = {
+export const PSI_CATEGORY_KEY: Record<CategoryKey, string> = {
   performance: "performance",
   accessibility: "accessibility",
   bestPractices: "best-practices",

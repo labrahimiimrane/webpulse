@@ -1,0 +1,125 @@
+import { ChevronDown } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
+import type { AuditResult, AuditResults as AuditResultsModel, AuditStatus } from "@/lib/report/audits";
+import { CATEGORY_LABEL, type Rating } from "@/lib/report/scores";
+
+const STATUS_WORD: Record<AuditStatus, string> = {
+  opportunity: "Opportunity",
+  failed: "Failed",
+  passed: "Passed",
+};
+
+/** Shape plus color so status never depends on color alone. */
+function StatusShape({ rating }: { rating: Rating }) {
+  if (rating === "good") return <span className="size-2 shrink-0 rounded-full bg-good" aria-hidden="true" />;
+  if (rating === "needs-improvement") return <span className="size-2 shrink-0 rounded-[1px] bg-ni" aria-hidden="true" />;
+  return (
+    <span
+      className="size-0 shrink-0 border-x-[4.5px] border-b-8 border-x-transparent border-b-poor"
+      aria-hidden="true"
+    />
+  );
+}
+
+function AuditRow({ audit }: { audit: AuditResult }) {
+  return (
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t px-4 py-3 text-sm first:border-t-0">
+      <StatusShape rating={audit.rating} />
+      <span className="min-w-0 flex-1">
+        <span className="sr-only">{STATUS_WORD[audit.status]}: </span>
+        {audit.title}
+      </span>
+      <Badge variant="outline" className="font-normal text-muted-foreground">
+        {CATEGORY_LABEL[audit.category]}
+      </Badge>
+      {audit.displayValue && (
+        <span className="font-mono text-xs text-muted-foreground">{audit.displayValue}</span>
+      )}
+      {audit.savingsDisplay && (
+        <span className={cn("font-mono text-xs font-medium", audit.rating === "poor" ? "text-poor" : "text-ni")}>
+          <span className="sr-only">Estimated savings </span>−{audit.savingsDisplay}
+        </span>
+      )}
+    </li>
+  );
+}
+
+function Group({ title, marker, audits }: { title: string; marker: Rating; audits: AuditResult[] }) {
+  return (
+    <div className="mb-5">
+      <h3 className="mb-2 flex items-center gap-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+        <StatusShape rating={marker} />
+        {title} <span className="font-mono font-normal">({audits.length})</span>
+      </h3>
+      <Card className="gap-0 p-0">
+        <ul>
+          {audits.map((audit) => (
+            <AuditRow key={audit.id} audit={audit} />
+          ))}
+        </ul>
+      </Card>
+    </div>
+  );
+}
+
+export function AuditResults({ results }: { results: AuditResultsModel }) {
+  const { opportunities, failed, passed, hiddenCount } = results;
+  const total = opportunities.length + failed.length + passed.length;
+
+  return (
+    <section aria-labelledby="audit-results-heading" className="mt-8">
+      <div className="mb-4">
+        <h2 id="audit-results-heading" className="text-lg font-semibold tracking-tight">
+          Audit results
+        </h2>
+        {total > 0 && (
+          <p className="mt-1 text-sm text-muted-foreground">
+            {opportunities.length} opportunities · {failed.length} failed · {passed.length} passed
+          </p>
+        )}
+      </div>
+
+      {total === 0 ? (
+        <Card className="border border-dashed border-border bg-na-soft p-4 text-sm text-muted-foreground ring-0">
+          No audit details were returned for this analysis.
+        </Card>
+      ) : (
+        <>
+          {opportunities.length === 0 && failed.length === 0 && (
+            <Card className="mb-5 bg-good-soft p-4 text-sm text-good ring-0">No failed audits. Nice work.</Card>
+          )}
+          {opportunities.length > 0 && (
+            <Group title="Opportunities · estimated savings" marker="needs-improvement" audits={opportunities} />
+          )}
+          {failed.length > 0 && <Group title="Failed audits" marker="poor" audits={failed} />}
+          {passed.length > 0 && (
+            <details className="group mb-5">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3 text-sm text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+                <span className="flex items-center gap-2">
+                  <StatusShape rating="good" />
+                  Show {passed.length} passed audits
+                </span>
+                <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+              </summary>
+              <Card className="mt-2 gap-0 p-0">
+                <ul>
+                  {passed.map((audit) => (
+                    <AuditRow key={audit.id} audit={audit} />
+                  ))}
+                </ul>
+              </Card>
+            </details>
+          )}
+        </>
+      )}
+
+      {hiddenCount > 0 && (
+        <p className="text-xs text-muted-foreground">
+          {hiddenCount} informational or not-applicable {hiddenCount === 1 ? "check is" : "checks are"} not shown.
+        </p>
+      )}
+    </section>
+  );
+}
