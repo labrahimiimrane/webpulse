@@ -7,13 +7,19 @@ export type InlineNode =
   /** href is always an absolute https: URL. */
   | { type: "link"; text: string; href: string };
 
-/** True only for absolute https: URLs, checked with the WHATWG URL parser (no prefix matching). */
-export function isSafeHttpsUrl(href: string): boolean {
+/** The parsed URL when href is an absolute https: URL (WHATWG parser, no prefix matching), else null. */
+export function parseSafeHttpsUrl(href: string): URL | null {
   try {
-    return new URL(href).protocol === "https:";
+    const url = new URL(href);
+    return url.protocol === "https:" ? url : null;
   } catch {
-    return false;
+    return null;
   }
+}
+
+/** True only for absolute https: URLs. */
+export function isSafeHttpsUrl(href: string): boolean {
+  return parseSafeHttpsUrl(href) !== null;
 }
 
 export function parseInlineMarkdown(input: string): InlineNode[] {
@@ -45,7 +51,10 @@ export function parseInlineMarkdown(input: string): InlineNode[] {
         const href = hrefEnd === -1 ? "" : input.slice(labelEnd + 2, hrefEnd);
         if (hrefEnd !== -1 && !/\s/.test(href)) {
           const label = input.slice(i + 1, labelEnd);
-          if (href && isSafeHttpsUrl(href)) nodes.push({ type: "link", text: label, href });
+          // Emit the canonical href of the URL that was checked, so the browser can't resolve
+          // the raw string differently (e.g. "https:evil.com" as a page-relative path).
+          const url = href ? parseSafeHttpsUrl(href) : null;
+          if (url) nodes.push({ type: "link", text: label, href: url.href });
           else pushText(label); // unsafe or empty href: keep the words, drop the URL
           i = hrefEnd + 1;
           continue;

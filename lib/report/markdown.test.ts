@@ -25,9 +25,9 @@ describe("parseInlineMarkdown - basics", () => {
   it("parses several links with text between them", () => {
     expect(parseInlineMarkdown("See [A](https://a.dev) and [B](https://b.dev)!")).toEqual([
       { type: "text", value: "See " },
-      { type: "link", text: "A", href: "https://a.dev" },
+      { type: "link", text: "A", href: "https://a.dev/" },
       { type: "text", value: " and " },
-      { type: "link", text: "B", href: "https://b.dev" },
+      { type: "link", text: "B", href: "https://b.dev/" },
       { type: "text", value: "!" },
     ]);
   });
@@ -84,8 +84,8 @@ describe("parseInlineMarkdown - unsafe links become their text", () => {
     const hostile = "[a](javascript:x) [b](data:x) [c](https://ok.dev) [d](HTTPS://Ok.Dev/Path)";
     const links = parseInlineMarkdown(hostile).filter((n) => n.type === "link");
     expect(links).toEqual([
-      { type: "link", text: "c", href: "https://ok.dev" },
-      { type: "link", text: "d", href: "HTTPS://Ok.Dev/Path" },
+      { type: "link", text: "c", href: "https://ok.dev/" },
+      { type: "link", text: "d", href: "https://ok.dev/Path" },
     ]);
     for (const link of links) expect(new URL(link.href).protocol).toBe("https:");
   });
@@ -110,6 +110,21 @@ describe("parseInlineMarkdown - literal fallbacks", () => {
   it("keeps HTML-looking input as a text node", () => {
     const input = "<img src=x onerror=alert(1)><script>alert(1)</script>";
     expect(parseInlineMarkdown(input)).toEqual([{ type: "text", value: input }]);
+  });
+});
+
+describe("parseInlineMarkdown - canonical hrefs (F-04)", () => {
+  it.each([
+    ["https:evil.com", "https://evil.com/"],
+    ["https:/evil.com", "https://evil.com/"],
+    ["\u0000https://x.dev", "https://x.dev/"],
+    ["HTTPS://Ok.Dev/Path?q=1#frag", "https://ok.dev/Path?q=1#frag"],
+  ])("emits the canonical absolute href for %j", (href, expected) => {
+    const [node] = parseInlineMarkdown(`[a](${href})`);
+    expect(node).toEqual({ type: "link", text: "a", href: expected });
+    if (node.type !== "link") return;
+    expect(node.href).toBe(new URL(node.href).href);
+    expect(new URL(node.href).protocol).toBe("https:");
   });
 });
 

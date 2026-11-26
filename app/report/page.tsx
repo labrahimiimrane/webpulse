@@ -5,6 +5,7 @@ import { AnalysisLoading } from "@/components/report/AnalysisLoading";
 import { AuditResults } from "@/components/report/AuditResults";
 import { FieldData } from "@/components/report/FieldData";
 import { LabMetrics } from "@/components/report/LabMetrics";
+import { Recommendations } from "@/components/report/Recommendations";
 import { BackHome, DeviceLabel, ReportHeader } from "@/components/report/ReportHeader";
 import { RetryButton } from "@/components/report/RetryButton";
 import { ScoreCards, SummaryBanner } from "@/components/report/ScoreCards";
@@ -14,6 +15,7 @@ import { getErrorCopy } from "@/lib/pagespeed/error-copy";
 import { extractAudits } from "@/lib/report/audits";
 import { extractFieldData } from "@/lib/report/field";
 import { extractLabMetrics } from "@/lib/report/metrics";
+import { buildRecommendations } from "@/lib/report/recommendations";
 import { extractCategoryScores } from "@/lib/report/scores";
 import { summarizeScores } from "@/lib/report/summary";
 import { parseStrategy, parseWebsiteUrl } from "@/lib/website-url";
@@ -61,6 +63,8 @@ async function ReportResult({ searchParams }: { searchParams: SearchParams }) {
   const lighthouse = result.data.lighthouseResult;
   const finalUrl = lighthouse.finalDisplayedUrl ?? lighthouse.finalUrl ?? lighthouse.requestedUrl;
   const scores = extractCategoryScores(result.data);
+  const audits = extractAudits(result.data);
+  const hasAudits = audits.opportunities.length + audits.failed.length + audits.passed.length > 0;
 
   return (
     <>
@@ -75,7 +79,8 @@ async function ReportResult({ searchParams }: { searchParams: SearchParams }) {
       <ScoreCards scores={scores} />
       <LabMetrics metrics={extractLabMetrics(result.data)} strategy={strategy} />
       <FieldData data={extractFieldData(result.data)} />
-      <AuditResults results={extractAudits(result.data)} />
+      <AuditResults results={audits} />
+      <Recommendations recommendations={buildRecommendations(audits)} hasAudits={hasAudits} />
     </>
   );
 }

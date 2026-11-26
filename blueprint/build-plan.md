@@ -36,7 +36,7 @@ Start with your first real slice of functionality.
 - [x] 10. **Detailed Audit Results** - Display passed audits, failed audits, and opportunities for improvement.
 - [x] 11. **Audit Category Navigation** - Organize audit results into Performance, Accessibility, SEO, and Best Practices.
 - [x] 12. **Audit Details** - Allow users to expand audit items and view descriptions, metric information, and relevant details.
-- [ ] 13. **Recommendations** - Present actionable recommendations with explanations and relevant documentation links.
+- [x] 13. **Recommendations** - Present actionable recommendations with explanations and relevant documentation links.
 
 ### Report experience
 
