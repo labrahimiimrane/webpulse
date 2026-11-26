@@ -3,6 +3,7 @@ import { ArrowLeft, CalendarDays, CornerDownRight, Gauge, Monitor, Smartphone } 
 import { Button } from "@/components/ui/button";
 import { formatAnalysisDate } from "@/lib/report/format";
 import type { Strategy } from "@/lib/website-url";
+import { DeviceSwitch } from "./DeviceSwitch";
 
 const DEVICE_LABEL: Record<Strategy, string> = { mobile: "Mobile", desktop: "Desktop" };
 
@@ -54,16 +55,16 @@ export function ReportHeader({ finalUrl, requestedUrl, fetchTime, lighthouseVers
             <CalendarDays className="size-3.5" aria-hidden="true" />
             {date ? <time dateTime={fetchTime}>{date}</time> : "Date unavailable"}
           </li>
-          <li>
-            <DeviceLabel strategy={strategy} />
-          </li>
           <li className="inline-flex items-center gap-1.5">
             <Gauge className="size-3.5" aria-hidden="true" />
             Lighthouse {lighthouseVersion}
           </li>
         </ul>
       </div>
-      <BackHome />
+      <div className="flex flex-wrap items-center gap-3">
+        <DeviceSwitch url={requestedUrl} strategy={strategy} />
+        <BackHome />
+      </div>
     </header>
   );
 }

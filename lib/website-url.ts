@@ -65,3 +65,17 @@ export function parseStrategy(raw: string | string[] | undefined): Strategy {
 export function buildReportHref(url: string, strategy: Strategy): string {
   return `/report?${new URLSearchParams({ url, strategy })}`;
 }
+
+export type DeviceOption = { strategy: Strategy; label: "Mobile" | "Desktop"; href: string; current: boolean };
+
+const DEVICE_LABEL = { mobile: "Mobile", desktop: "Desktop" } as const satisfies Record<Strategy, string>;
+
+/** Report links for each device (mobile, then desktop). `url` must already be normalized by parseWebsiteUrl. */
+export function deviceOptions(url: string, current: Strategy): DeviceOption[] {
+  return STRATEGIES.map((strategy) => ({
+    strategy,
+    label: DEVICE_LABEL[strategy],
+    href: buildReportHref(url, strategy),
+    current: strategy === current,
+  }));
+}

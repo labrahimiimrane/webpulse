@@ -40,7 +40,7 @@ Start with your first real slice of functionality.
 
 ### Report experience
 
-- [ ] 14. **Mobile and Desktop Reports** - Allow users to switch between device strategies and view the corresponding analysis.
+- [x] 14. **Mobile and Desktop Reports** - Allow users to switch between device strategies and view the corresponding analysis.
 - [ ] 15. **Analysis Session Management** - Keep the current report available during the browser session and support running another analysis.
 
 ### Final improvements

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildReportHref, parseStrategy, parseWebsiteUrl, URL_MESSAGES } from "@/lib/website-url";
+import { buildReportHref, deviceOptions, parseStrategy, parseWebsiteUrl, URL_MESSAGES } from "@/lib/website-url";
 
 describe("parseWebsiteUrl - valid input is normalized", () => {
   it.each([
@@ -61,6 +61,31 @@ describe("buildReportHref", () => {
     const href = buildReportHref("https://example.com/a?b=1&c=2", "desktop");
     const params = new URLSearchParams(href.slice(href.indexOf("?") + 1));
     expect(params.get("url")).toBe("https://example.com/a?b=1&c=2");
+    expect(params.get("strategy")).toBe("desktop");
+  });
+});
+
+describe("deviceOptions", () => {
+  const URL_IN = "https://example.com/";
+
+  it.each(["mobile", "desktop"] as const)("marks %s as the only current option", (current) => {
+    const options = deviceOptions(URL_IN, current);
+    expect(options.map((o) => o.strategy)).toEqual(["mobile", "desktop"]);
+    expect(options.map((o) => o.label)).toEqual(["Mobile", "Desktop"]);
+    expect(options.filter((o) => o.current).map((o) => o.strategy)).toEqual([current]);
+  });
+
+  it("builds each href with buildReportHref", () => {
+    for (const option of deviceOptions(URL_IN, "mobile")) {
+      expect(option.href).toBe(buildReportHref(URL_IN, option.strategy));
+    }
+  });
+
+  it("round-trips a URL that has its own query string", () => {
+    const url = "https://example.com/a?b=1&c=2";
+    const desktop = deviceOptions(url, "mobile")[1];
+    const params = new URLSearchParams(desktop.href.slice(desktop.href.indexOf("?") + 1));
+    expect(params.get("url")).toBe(url);
     expect(params.get("strategy")).toBe("desktop");
   });
 });

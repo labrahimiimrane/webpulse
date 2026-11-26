@@ -3,6 +3,7 @@ import { CircleAlert } from "lucide-react";
 import { Container } from "@/components/layout/Container";
 import { AnalysisLoading } from "@/components/report/AnalysisLoading";
 import { AuditResults } from "@/components/report/AuditResults";
+import { DeviceSwitch } from "@/components/report/DeviceSwitch";
 import { FieldData } from "@/components/report/FieldData";
 import { LabMetrics } from "@/components/report/LabMetrics";
 import { Recommendations } from "@/components/report/Recommendations";
@@ -52,8 +53,9 @@ async function ReportResult({ searchParams }: { searchParams: SearchParams }) {
           <span className="break-all">{parsed.url}</span>
           <DeviceLabel strategy={strategy} />
         </p>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {copy.retryable && <RetryButton />}
+          {copy.retryable && <DeviceSwitch url={parsed.url} strategy={strategy} />}
           <BackHome />
         </div>
       </ErrorCard>
