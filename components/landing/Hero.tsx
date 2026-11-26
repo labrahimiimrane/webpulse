@@ -1,17 +1,18 @@
 import { Check } from "lucide-react";
 import { AnalyzeForm } from "@/components/landing/AnalyzeForm";
 import { Badge } from "@/components/ui/badge";
+import { Container } from "@/components/layout/Container";
 
 const TRUST_POINTS = ["No sign-up", "Real Lighthouse data", "Mobile & desktop"];
 
 export function Hero() {
   return (
-    <section className="relative isolate overflow-hidden px-4 pt-16 pb-12 text-center sm:px-6 sm:pt-20 md:pt-24">
+    <section className="relative isolate overflow-hidden pt-16 pb-12 text-center sm:pt-20 md:pt-24">
       <div
         aria-hidden="true"
         className="absolute inset-x-[10%] -top-1/3 -z-10 h-130 bg-[radial-gradient(closest-side,var(--color-accent),transparent)]"
       />
-      <div className="mx-auto max-w-280">
+      <Container>
         <Badge className="mb-4 h-auto gap-1.5 bg-accent px-2.5 py-1 text-accent-foreground whitespace-normal">
           <span className="size-1.5 shrink-0 rounded-full bg-current" aria-hidden="true" />
           Free website audits, powered by Google PageSpeed Insights
@@ -35,7 +36,7 @@ export function Hero() {
             </li>
           ))}
         </ul>
-      </div>
+      </Container>
     </section>
   );
 }

@@ -1,4 +1,5 @@
 import { Card } from "@/components/ui/card";
+import { Container } from "@/components/layout/Container";
 
 const STEPS = [
   {
@@ -25,8 +26,8 @@ const EXAMPLE_SCORES = [
 
 export function HowItWorks() {
   return (
-    <section id="how-it-works" className="scroll-mt-16 border-t px-4 py-16 sm:px-6 md:py-20">
-      <div className="mx-auto max-w-280">
+    <section id="how-it-works" className="scroll-mt-16 border-t py-16 md:py-20">
+      <Container>
         <div className="mx-auto mb-12 max-w-155 text-center">
           <p className="font-mono text-xs font-medium tracking-widest text-primary uppercase">How it works</p>
           <h2 className="my-2 text-2xl font-semibold tracking-tight sm:text-3xl">
@@ -81,7 +82,7 @@ export function HowItWorks() {
             ))}
           </Card>
         </figure>
-      </div>
+      </Container>
     </section>
   );
 }

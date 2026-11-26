@@ -1,10 +1,11 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Container } from "@/components/layout/Container";
 
 export function CallToAction() {
   return (
-    <section className="border-t px-4 py-16 sm:px-6 md:py-20">
-      <div className="mx-auto max-w-280">
+    <section className="border-t py-16 md:py-20">
+      <Container>
         <Card className="items-center gap-0 px-6 py-12 text-center">
           <h2 className="mb-2 text-2xl font-semibold tracking-tight sm:text-3xl">
             Ready to see how your site scores?
@@ -15,7 +16,7 @@ export function CallToAction() {
             <a href="#analyze">Analyze your website</a>
           </Button>
         </Card>
-      </div>
+      </Container>
     </section>
   );
 }

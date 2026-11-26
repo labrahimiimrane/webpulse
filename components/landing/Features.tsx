@@ -1,5 +1,6 @@
 import { Activity, Gauge, Lightbulb, ListChecks, Lock, Smartphone, type LucideIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { Container } from "@/components/layout/Container";
 
 const FEATURES: { icon: LucideIcon; title: string; body: string }[] = [
   {
@@ -36,8 +37,8 @@ const FEATURES: { icon: LucideIcon; title: string; body: string }[] = [
 
 export function Features() {
   return (
-    <section id="features" className="scroll-mt-16 border-t px-4 py-16 sm:px-6 md:py-20">
-      <div className="mx-auto max-w-280">
+    <section id="features" className="scroll-mt-16 border-t py-16 md:py-20">
+      <Container>
         <div className="mx-auto mb-12 max-w-155 text-center">
           <p className="font-mono text-xs font-medium tracking-widest text-primary uppercase">Features</p>
           <h2 className="my-2 text-2xl font-semibold tracking-tight sm:text-3xl">
@@ -59,7 +60,7 @@ export function Features() {
             </li>
           ))}
         </ul>
-      </div>
+      </Container>
     </section>
   );
 }

@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowLeft, CircleAlert } from "lucide-react";
-import { SiteFooter } from "@/components/landing/SiteFooter";
-import { SiteHeader } from "@/components/landing/SiteHeader";
+import { Container } from "@/components/layout/Container";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { parseWebsiteUrl } from "@/lib/website-url";
@@ -58,14 +57,10 @@ function BackHome() {
 
 export default function ReportPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <>
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-280 flex-1 px-4 py-12 sm:px-6">
-        <Suspense fallback={<Card className="h-32 animate-pulse bg-skeleton" aria-label="Loading report" />}>
-          <ReportPlaceholder searchParams={searchParams} />
-        </Suspense>
-      </main>
-      <SiteFooter />
-    </>
+    <Container className="py-12">
+      <Suspense fallback={<Card className="h-32 animate-pulse bg-skeleton" aria-label="Loading report" />}>
+        <ReportPlaceholder searchParams={searchParams} />
+      </Suspense>
+    </Container>
   );
 }
