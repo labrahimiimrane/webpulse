@@ -6,8 +6,8 @@ export type ErrorCopy = { title: string; body: string; retryable: boolean };
 
 export const ERROR_COPY = {
   invalid_url: {
-    title: "This website address isn't valid",
-    body: "Go back and enter a public website address, like example.com.",
+    title: "This report link doesn't contain a valid website address",
+    body: "Go back to the homepage and enter the website you want to analyze.",
     retryable: false,
   },
   not_configured: {

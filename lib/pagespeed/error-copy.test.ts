@@ -27,6 +27,14 @@ describe("getErrorCopy", () => {
     },
   );
 
+  it("uses the link-specific wording for invalid_url (F-03)", () => {
+    expect(getErrorCopy("invalid_url")).toEqual({
+      title: "This report link doesn't contain a valid website address",
+      body: "Go back to the homepage and enter the website you want to analyze.",
+      retryable: false,
+    });
+  });
+
   it("never leaks upstream internals", () => {
     const all = JSON.stringify(ERROR_COPY);
     for (const banned of ["PSI", "API key", "Lighthouse returned"]) {
