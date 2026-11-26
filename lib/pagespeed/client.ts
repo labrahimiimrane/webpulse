@@ -1,9 +1,9 @@
 import "server-only";
 
-import { parseWebsiteUrl } from "@/lib/website-url";
+import { parseWebsiteUrl, type Strategy } from "@/lib/website-url";
 import { psiResponseSchema, type PsiResponse } from "./schema";
 
-export type Strategy = "mobile" | "desktop";
+export type { Strategy };
 
 export type PageSpeedErrorKind =
   | "invalid_url"

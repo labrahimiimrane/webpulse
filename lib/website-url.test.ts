@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildReportHref, parseWebsiteUrl, URL_MESSAGES } from "@/lib/website-url";
+import { buildReportHref, parseStrategy, parseWebsiteUrl, URL_MESSAGES } from "@/lib/website-url";
 
 describe("parseWebsiteUrl - valid input is normalized", () => {
   it.each([
@@ -31,14 +31,36 @@ describe("parseWebsiteUrl - invalid input is rejected with the right message", (
   });
 });
 
+describe("parseStrategy", () => {
+  it.each([
+    ["mobile", "mobile"],
+    ["desktop", "desktop"],
+    [undefined, "mobile"],
+    ["", "mobile"],
+    ["tablet", "mobile"],
+    ["MOBILE", "mobile"],
+    ["DESKTOP", "mobile"],
+    [["desktop", "mobile"], "desktop"],
+    [[], "mobile"],
+  ] as const)("%j -> %s", (raw, expected) => {
+    expect(parseStrategy(raw as string | string[] | undefined)).toBe(expected);
+  });
+});
+
 describe("buildReportHref", () => {
-  it("encodes the normalized URL into the url query param", () => {
-    expect(buildReportHref("https://example.com/")).toBe("/report?url=https%3A%2F%2Fexample.com%2F");
+  it("encodes the normalized URL and writes the strategy", () => {
+    expect(buildReportHref("https://example.com/", "mobile")).toBe(
+      "/report?url=https%3A%2F%2Fexample.com%2F&strategy=mobile",
+    );
+    expect(buildReportHref("https://example.com/", "desktop")).toBe(
+      "/report?url=https%3A%2F%2Fexample.com%2F&strategy=desktop",
+    );
   });
 
   it("round-trips a URL with its own query string", () => {
-    const href = buildReportHref("https://example.com/a?b=1&c=2");
-    const url = new URLSearchParams(href.split("?").slice(1).join("?")).get("url");
-    expect(url).toBe("https://example.com/a?b=1&c=2");
+    const href = buildReportHref("https://example.com/a?b=1&c=2", "desktop");
+    const params = new URLSearchParams(href.slice(href.indexOf("?") + 1));
+    expect(params.get("url")).toBe("https://example.com/a?b=1&c=2");
+    expect(params.get("strategy")).toBe("desktop");
   });
 });

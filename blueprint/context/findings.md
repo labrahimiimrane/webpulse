@@ -7,18 +7,10 @@
 > finding is `open` or `fixed`, then archives resolved findings with the work
 > and resets this file.
 
-### F-01 [P3] open - Default API key source (process.env) is not exercised by tests
+### F-03 [P3] open - Invalid report-link card bypasses getErrorCopy
 
-**File:** lib/pagespeed/client.ts:70
-**Found:** 2026-11-26 by /audit independent (scope: current; lens: tests)
-**Why it matters:** Every test injects `apiKey`, so the production path that reads `process.env.PAGESPEED_API_KEY` (and the `"apiKey" in deps` switch that decides whether to fall back to it) never runs. A regression there, such as a wrong variable name or never falling back, would pass the suite and only surface as `not_configured` at runtime.
-**Suggested fix:** Add one test that omits `apiKey` from deps and uses `vi.stubEnv("PAGESPEED_API_KEY", "env-key")` (restored with `vi.unstubAllEnvs()`), asserting the header carries the env value; optionally a second with the env var unset asserting `not_configured` and no fetch. No production code change.
-**Resolution:**
-
-### F-02 [P3] open - Timeout wiring is asserted only as "a signal exists"
-
-**File:** lib/pagespeed/client.ts:79
-**Found:** 2026-11-26 by /audit independent (scope: current; lens: tests)
-**Why it matters:** The timeout tests simulate a rejected fetch with a hand-thrown `DOMException`, and the request test only checks that `init.signal` is an `AbortSignal`. Nothing proves `timeoutMs` (default 60 s, which `maxDuration = 90` is sized around) actually aborts the request, or that a slow body read is classified as `timeout`.
-**Suggested fix:** Add a test passing `timeoutMs: 5` with a `fetchImpl` that waits on `init.signal` (rejecting with `init.signal.reason` on abort) and assert `{ kind: "timeout" }`. No production code change.
+**File:** app/report/page.tsx:27
+**Found:** 2026-11-26 by /audit independent (scope: current; lens: quality)
+**Why it matters:** The spec's Rendering rules say error copy comes only from `getErrorCopy`, and the Data / contracts table defines the `invalid_url` copy ("This website address isn't valid"). The page pre-validates the `url` param and renders its own hard-coded card ("This report link doesn't contain a valid website address") before calling `runPageSpeed`, so the table's `invalid_url` entry is never shown on `/report` and the two invalid-URL messages can drift. No security impact: no raw upstream text is rendered.
+**Suggested fix:** In the `!parsed.ok` branch, render `getErrorCopy("invalid_url")` through the same `ErrorCard` (title, body, home link, no retry), deleting the inline strings. Nothing replaces it beyond the existing copy module; no current requirement is lost. This changes shipped wording, so confirm with the user or amend the spec table instead.
 **Resolution:**

@@ -52,7 +52,16 @@ export function parseWebsiteUrl(input: string): ParsedWebsiteUrl {
   return { ok: false, error: result.error.issues[0]?.message ?? URL_MESSAGES.unparseable };
 }
 
-/** The report URL contract: `/report?url=<encoded normalized URL>`. */
-export function buildReportHref(url: string): string {
-  return `/report?${new URLSearchParams({ url })}`;
+export const STRATEGIES = ["mobile", "desktop"] as const;
+export type Strategy = (typeof STRATEGIES)[number];
+
+/** Reads the `strategy` search param. Missing or unknown values fall back to mobile (case-sensitive). */
+export function parseStrategy(raw: string | string[] | undefined): Strategy {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  return (STRATEGIES as readonly string[]).includes(value ?? "") ? (value as Strategy) : "mobile";
+}
+
+/** The report URL contract: `/report?url=<encoded normalized URL>&strategy=<mobile|desktop>`. */
+export function buildReportHref(url: string, strategy: Strategy): string {
+  return `/report?${new URLSearchParams({ url, strategy })}`;
 }

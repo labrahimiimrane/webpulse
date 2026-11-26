@@ -173,3 +173,41 @@ describe("runPageSpeed - error classification", () => {
     expect(await kindFor(fetchImpl)).toEqual({ kind: "unreachable", status: 200 });
   });
 });
+
+describe("runPageSpeed - default key source (F-01)", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("reads PAGESPEED_API_KEY from the environment when no apiKey is injected", async () => {
+    vi.stubEnv("PAGESPEED_API_KEY", "env-key");
+    const fetchImpl = mockFetch(async () => jsonResponse(fixture));
+    const result = await runPageSpeed(URL_IN, "mobile", { fetchImpl });
+
+    expect(result.ok).toBe(true);
+    expect(new Headers(fetchImpl.mock.calls[0][1]?.headers).get("X-Goog-Api-Key")).toBe("env-key");
+  });
+
+  it("returns not_configured without fetching when the env key is empty", async () => {
+    vi.stubEnv("PAGESPEED_API_KEY", "");
+    const fetchImpl = mockFetch(async () => jsonResponse(fixture));
+    const result = await runPageSpeed(URL_IN, "mobile", { fetchImpl });
+
+    expect(result).toEqual({ ok: false, error: { kind: "not_configured" } });
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+});
+
+describe("runPageSpeed - timeout wiring (F-02)", () => {
+  it("aborts a slow request after timeoutMs and classifies it as timeout", async () => {
+    const fetchImpl = vi.fn<typeof fetch>(
+      (_input, init) =>
+        new Promise<Response>((_resolve, reject) => {
+          const signal = init?.signal;
+          signal?.addEventListener("abort", () => reject(signal.reason), { once: true });
+        }),
+    );
+    const result = await runPageSpeed(URL_IN, "mobile", { fetchImpl, apiKey: KEY, timeoutMs: 5 });
+    expect(result).toEqual({ ok: false, error: { kind: "timeout" } });
+  });
+});

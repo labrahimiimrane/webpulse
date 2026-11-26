@@ -1,56 +1,56 @@
 import Link from "next/link";
-import { Suspense } from "react";
-import { ArrowLeft, CircleAlert } from "lucide-react";
+import { Suspense, type ReactNode } from "react";
+import { ArrowLeft, CircleAlert, Monitor, Smartphone } from "lucide-react";
 import { Container } from "@/components/layout/Container";
+import { AnalysisLoading } from "@/components/report/AnalysisLoading";
+import { RetryButton } from "@/components/report/RetryButton";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { runPageSpeed } from "@/lib/pagespeed/client";
-import { parseWebsiteUrl } from "@/lib/website-url";
+import { getErrorCopy } from "@/lib/pagespeed/error-copy";
+import { parseStrategy, parseWebsiteUrl, type Strategy } from "@/lib/website-url";
 
 // PSI can take up to the client's 60 s timeout; leave headroom for rendering.
 export const maxDuration = 90;
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
-// Minimal analysis result until features 5-9 add loading, error and report UX.
-async function ReportPlaceholder({ searchParams }: { searchParams: SearchParams }) {
-  const raw = (await searchParams).url;
+const DEVICE_LABEL: Record<Strategy, string> = { mobile: "Mobile", desktop: "Desktop" };
+
+// Minimal analysis result until features 6-9 add scores, metrics and the full report.
+async function ReportResult({ searchParams }: { searchParams: SearchParams }) {
+  const params = await searchParams;
+  const raw = params.url;
   const parsed = parseWebsiteUrl(Array.isArray(raw) ? (raw[0] ?? "") : (raw ?? ""));
+  const strategy = parseStrategy(params.strategy);
 
   if (!parsed.ok) {
     return (
-      <Card role="alert" className="gap-0 p-6">
-        <div className="flex items-start gap-3">
-          <CircleAlert className="mt-0.5 size-5 shrink-0 text-poor" aria-hidden="true" />
-          <div>
-            <h1 className="mb-1 text-lg font-semibold">
-              This report link doesn&apos;t contain a valid website address
-            </h1>
-            <p className="mb-4 text-sm text-muted-foreground">
-              Go back to the homepage and enter the website you want to analyze.
-            </p>
-            <BackHome />
-          </div>
-        </div>
-      </Card>
+      <ErrorCard title="This report link doesn't contain a valid website address">
+        <p className="mb-4 text-sm text-muted-foreground">
+          Go back to the homepage and enter the website you want to analyze.
+        </p>
+        <BackHome />
+      </ErrorCard>
     );
   }
 
-  const result = await runPageSpeed(parsed.url, "mobile");
+  const result = await runPageSpeed(parsed.url, strategy);
 
   if (!result.ok) {
+    const copy = getErrorCopy(result.error.kind);
     return (
-      <Card role="alert" className="gap-0 p-6">
-        <div className="flex items-start gap-3">
-          <CircleAlert className="mt-0.5 size-5 shrink-0 text-poor" aria-hidden="true" />
-          <div>
-            <h1 className="mb-1 text-lg font-semibold">We couldn&apos;t analyze this website right now</h1>
-            <p className="mb-1 font-mono text-sm break-all text-muted-foreground">{parsed.url}</p>
-            <p className="mb-4 font-mono text-xs text-faint">error: {result.error.kind}</p>
-            <BackHome />
-          </div>
+      <ErrorCard title={copy.title}>
+        <p className="mb-3 text-sm text-muted-foreground">{copy.body}</p>
+        <p className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-faint">
+          <span className="break-all">{parsed.url}</span>
+          <DeviceLabel strategy={strategy} />
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {copy.retryable && <RetryButton />}
+          <BackHome />
         </div>
-      </Card>
+      </ErrorCard>
     );
   }
 
@@ -62,6 +62,10 @@ async function ReportPlaceholder({ searchParams }: { searchParams: SearchParams 
       <p className="font-mono text-xs text-muted-foreground">Analysis received</p>
       <h1 className="mt-1 mb-3 font-mono text-xl font-semibold tracking-tight break-all">{finalUrl}</h1>
       <dl className="mb-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+        <dt className="text-muted-foreground">Device</dt>
+        <dd>
+          <DeviceLabel strategy={strategy} />
+        </dd>
         <dt className="text-muted-foreground">Lighthouse</dt>
         <dd className="font-mono">{lighthouse.lighthouseVersion}</dd>
         <dt className="text-muted-foreground">Fetched</dt>
@@ -70,6 +74,30 @@ async function ReportPlaceholder({ searchParams }: { searchParams: SearchParams 
       <p className="mb-4 text-sm text-muted-foreground">The full report is coming in a later update.</p>
       <BackHome />
     </Card>
+  );
+}
+
+function ErrorCard({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <Card role="alert" className="gap-0 p-6">
+      <div className="flex items-start gap-3">
+        <CircleAlert className="mt-0.5 size-5 shrink-0 text-poor" aria-hidden="true" />
+        <div className="min-w-0">
+          <h1 className="mb-1 text-lg font-semibold">{title}</h1>
+          {children}
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+function DeviceLabel({ strategy }: { strategy: Strategy }) {
+  const Icon = strategy === "desktop" ? Monitor : Smartphone;
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <Icon className="size-3.5" aria-hidden="true" />
+      {DEVICE_LABEL[strategy]}
+    </span>
   );
 }
 
@@ -87,16 +115,8 @@ function BackHome() {
 export default function ReportPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <Container className="py-12">
-      <Suspense
-        fallback={
-          <Card role="status" className="gap-3 p-6">
-            <div className="h-4 w-40 animate-pulse rounded-md bg-skeleton" aria-hidden="true" />
-            <div className="h-6 w-72 max-w-full animate-pulse rounded-md bg-skeleton" aria-hidden="true" />
-            <p className="text-sm text-muted-foreground">Analyzing… this can take up to a minute.</p>
-          </Card>
-        }
-      >
-        <ReportPlaceholder searchParams={searchParams} />
+      <Suspense fallback={<AnalysisLoading />}>
+        <ReportResult searchParams={searchParams} />
       </Suspense>
     </Container>
   );
