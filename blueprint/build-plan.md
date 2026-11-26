@@ -28,7 +28,7 @@ Start with your first real slice of functionality.
 - [x] 5. **Analysis Request Handling** - Support Mobile and Desktop analysis, loading states, request validation, and API error handling.
 - [x] 6. **Audit Score Processing** - Extract and normalize Performance, Accessibility, SEO, and Best Practices scores.
 - [x] 7. **Performance Metrics** - Extract and display LCP, FCP, CLS, TBT, and Speed Index.
-- [ ] 8. **Core Web Vitals** - Display available Core Web Vitals assessments and distinguish lab data from field data.
+- [x] 8. **Core Web Vitals** - Display available Core Web Vitals assessments and distinguish lab data from field data.
 
 ### Audit results
 

@@ -3,6 +3,7 @@ import { Suspense, type ReactNode } from "react";
 import { ArrowLeft, CircleAlert, Monitor, Smartphone } from "lucide-react";
 import { Container } from "@/components/layout/Container";
 import { AnalysisLoading } from "@/components/report/AnalysisLoading";
+import { FieldData } from "@/components/report/FieldData";
 import { LabMetrics } from "@/components/report/LabMetrics";
 import { RatingIndicator } from "@/components/report/RatingIndicator";
 import { RetryButton } from "@/components/report/RetryButton";
@@ -19,6 +20,7 @@ import {
   type CategoryScores,
 } from "@/lib/report/scores";
 import { extractLabMetrics } from "@/lib/report/metrics";
+import { extractFieldData } from "@/lib/report/field";
 import { parseStrategy, parseWebsiteUrl, type Strategy } from "@/lib/website-url";
 
 // PSI can take up to the client's 60 s timeout; leave headroom for rendering.
@@ -70,6 +72,7 @@ async function ReportResult({ searchParams }: { searchParams: SearchParams }) {
   const finalUrl = lighthouse.finalDisplayedUrl ?? lighthouse.finalUrl ?? lighthouse.requestedUrl;
   const scores = extractCategoryScores(result.data);
   const labMetrics = extractLabMetrics(result.data);
+  const fieldData = extractFieldData(result.data);
 
   return (
     <>
@@ -91,6 +94,7 @@ async function ReportResult({ searchParams }: { searchParams: SearchParams }) {
       <BackHome />
     </Card>
     <LabMetrics metrics={labMetrics} strategy={strategy} />
+    <FieldData data={fieldData} />
     </>
   );
 }

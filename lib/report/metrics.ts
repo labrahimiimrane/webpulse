@@ -16,7 +16,7 @@ export type Metric = {
 /** Every Metric here has source "lab"; null means unavailable (never 0). */
 export type LabMetrics = Record<MetricKey, Metric | null>;
 
-type MetricUnit = "seconds" | "unitless" | "ms";
+export type MetricUnit = "seconds" | "unitless" | "ms";
 
 export const METRIC_INFO: Record<MetricKey, { auditId: string; short: string; name: string; unit: MetricUnit }> = {
   lcp: { auditId: "largest-contentful-paint", short: "LCP", name: "Largest Contentful Paint", unit: "seconds" },
