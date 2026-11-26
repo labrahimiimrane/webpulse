@@ -1,0 +1,62 @@
+# Build Plan
+
+List the features that make up your project, high level and in rough build order.
+Keep each item to one line; the details come later in `/feature`.
+
+Plain bullets are fine. When both planning docs are ready, run `/overview`.
+It adds tracking numbers and checkboxes to your feature list before generating
+the project overview.
+
+Run `/feature` to spec the next unchecked item, or `/feature 2` to pick one.
+Keep completed items checked and append new features as the project grows.
+Do not renumber completed features; their archived specs refer to those IDs.
+
+Scaffolding the app and prototyping its look are pre-build steps, not features.
+Start with your first real slice of functionality.
+
+## Your features
+
+### Core website
+
+- [ ] 1. **Landing Page** - Create a professional homepage introducing WebPulse, its benefits, and website analysis functionality.
+- [ ] 2. **Website URL Input** - Build a URL input component with validation, URL normalization, and analysis submission.
+- [ ] 3. **Responsive Application Layout** - Implement reusable layouts, navigation, and responsive page structure.
+
+### Website analysis
+
+- [ ] 4. **PageSpeed Insights API Integration** - Create a secure server-side integration with Google PageSpeed Insights API.
+- [ ] 5. **Analysis Request Handling** - Support Mobile and Desktop analysis, loading states, request validation, and API error handling.
+- [ ] 6. **Audit Score Processing** - Extract and normalize Performance, Accessibility, SEO, and Best Practices scores.
+- [ ] 7. **Performance Metrics** - Extract and display LCP, FCP, CLS, TBT, and Speed Index.
+- [ ] 8. **Core Web Vitals** - Display available Core Web Vitals assessments and distinguish lab data from field data.
+
+### Audit results
+
+- [ ] 9. **Audit Results Overview** - Display the analyzed URL, analysis metadata, category scores, and overall report summary.
+- [ ] 10. **Detailed Audit Results** - Display passed audits, failed audits, and opportunities for improvement.
+- [ ] 11. **Audit Category Navigation** - Organize audit results into Performance, Accessibility, SEO, and Best Practices.
+- [ ] 12. **Audit Details** - Allow users to expand audit items and view descriptions, metric information, and relevant details.
+- [ ] 13. **Recommendations** - Present actionable recommendations with explanations and relevant documentation links.
+
+### Report experience
+
+- [ ] 14. **Mobile and Desktop Reports** - Allow users to switch between device strategies and view the corresponding analysis.
+- [ ] 15. **Analysis Session Management** - Keep the current report available during the browser session and support running another analysis.
+
+### Final improvements
+
+- [ ] 16. **Loading and Error States** - Add polished loading skeletons, empty states, and clear API error feedback.
+- [ ] 17. **Responsive Design Optimization** - Refine all pages and components for desktop, tablet, and mobile.
+- [ ] 18. **Accessibility and Performance** - Improve keyboard navigation, semantic HTML, image optimization, and application performance.
+- [ ] 19. **SEO and Metadata** - Configure page titles, descriptions, Open Graph metadata, and appropriate SEO structure.
+- [ ] 20. **Deployment** - Configure environment variables and deploy the application to Vercel.
+
+### Post-MVP enhancements
+
+- [ ] 21. **PDF Report Export** - Allow users to export audit reports as professional PDF documents.
+- [ ] 22. **Analysis History** - Save and revisit previous website audit reports.
+- [ ] 23. **Website Monitoring** - Schedule recurring audits and track website performance over time.
+- [ ] 24. **Multiple Website Projects** - Organize and manage audits for multiple websites.
+- [ ] 25. **Shareable Reports** - Generate shareable report links for clients and team members.
+- [ ] 26. **User Authentication** - Introduce accounts and private user workspaces.
+- [ ] 27. **Subscription Plans** - Introduce free and paid plans with analysis limits and premium features.
