@@ -9,7 +9,11 @@ import {
   type AuditStatus,
   type CategoryAudits,
 } from "@/lib/report/audits";
+import { parseDetailsTable } from "@/lib/report/audit-details";
 import { CATEGORY_LABEL, CATEGORY_ORDER, type Rating } from "@/lib/report/scores";
+import { DetailsTable } from "./DetailsTable";
+import { InlineMarkdown } from "./InlineMarkdown";
+import { RATING_LABEL } from "./RatingIndicator";
 
 const STATUS_WORD: Record<AuditStatus, string> = {
   opportunity: "Opportunity",
@@ -30,21 +34,40 @@ function StatusShape({ rating }: { rating: Rating }) {
 }
 
 function AuditRow({ audit }: { audit: AuditResult }) {
+  const table = parseDetailsTable(audit.details);
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t px-4 py-3 text-sm first:border-t-0">
-      <StatusShape rating={audit.rating} />
-      <span className="min-w-0 flex-1">
-        <span className="sr-only">{STATUS_WORD[audit.status]}: </span>
-        {audit.title}
-      </span>
-      {audit.displayValue && (
-        <span className="font-mono text-xs text-muted-foreground">{audit.displayValue}</span>
-      )}
-      {audit.savingsDisplay && (
-        <span className={cn("font-mono text-xs font-medium", audit.rating === "poor" ? "text-poor" : "text-ni")}>
-          <span className="sr-only">Estimated savings </span>−{audit.savingsDisplay}
-        </span>
-      )}
+    <li className="border-t first:border-t-0">
+      <details className="group/audit">
+        <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-sm hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none group-open/audit:bg-muted/60 [&::-webkit-details-marker]:hidden">
+          <StatusShape rating={audit.rating} />
+          <span className="min-w-0 flex-1">
+            <span className="sr-only">{STATUS_WORD[audit.status]}: </span>
+            {audit.title}
+          </span>
+          {audit.displayValue && (
+            <span className="font-mono text-xs text-muted-foreground">{audit.displayValue}</span>
+          )}
+          {audit.savingsDisplay && (
+            <span className={cn("font-mono text-xs font-medium", audit.rating === "poor" ? "text-poor" : "text-ni")}>
+              <span className="sr-only">Estimated savings </span>−{audit.savingsDisplay}
+            </span>
+          )}
+          <ChevronDown
+            className="size-4 shrink-0 text-faint transition-transform group-open/audit:rotate-180"
+            aria-hidden="true"
+          />
+        </summary>
+        <div className="px-4 pt-1 pb-4 text-sm text-muted-foreground sm:pl-9">
+          <p className="max-w-180">
+            {audit.description ? <InlineMarkdown text={audit.description} /> : "No description provided."}
+          </p>
+          <p className="mt-2 text-xs">
+            {audit.score === null ? "Not scored" : `Score ${audit.score} / 100 · ${RATING_LABEL[audit.rating]}`}
+          </p>
+          {table && <DetailsTable table={table} />}
+          <p className="mt-3 font-mono text-xs text-faint">Audit ID: {audit.id}</p>
+        </div>
+      </details>
     </li>
   );
 }
