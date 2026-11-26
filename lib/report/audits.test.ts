@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import fixture from "@/lib/pagespeed/fixtures/psi-success.json";
 import { psiResponseSchema, type PsiResponse } from "@/lib/pagespeed/schema";
-import { extractAudits } from "./audits";
+import { extractAudits, groupAuditsByCategory, type AuditResults } from "./audits";
 
 type Ref = { id: string; group?: string; weight?: number };
 
@@ -176,5 +176,58 @@ describe("extractAudits - sorting", () => {
       { x: { title: "Charlie", score: 1 }, y: { title: "alpha", score: 1 }, z: { title: "Bravo", score: 1 } },
     );
     expect(extractAudits(psi).passed.map((a) => a.title)).toEqual(["alpha", "Bravo", "Charlie"]);
+  });
+});
+
+describe("groupAuditsByCategory", () => {
+  const EMPTY: AuditResults = { opportunities: [], failed: [], passed: [], hiddenCount: 0 };
+
+  it("always returns all four category keys", () => {
+    const grouped = groupAuditsByCategory(EMPTY);
+    expect(Object.keys(grouped)).toEqual(["performance", "accessibility", "bestPractices", "seo"]);
+    for (const key of Object.keys(grouped) as (keyof typeof grouped)[]) {
+      expect(grouped[key]).toEqual({ opportunities: [], failed: [], passed: [] });
+    }
+  });
+
+  const psi = build(
+    {
+      performance: refs("p-opp-small", "p-fail", "p-opp-big", "p-pass"),
+      accessibility: refs("a-fail-2", "a-fail-1"),
+      seo: refs("s-pass"),
+    },
+    {
+      "p-opp-small": { score: 0.4, details: { overallSavingsMs: 300 } },
+      "p-opp-big": { score: 0.4, details: { overallSavingsMs: 3000 } },
+      "p-fail": { score: 0.2 },
+      "p-pass": { score: 1 },
+      "a-fail-1": { title: "Alpha", score: 0.1 },
+      "a-fail-2": { title: "Beta", score: 0.3 },
+      "s-pass": { score: 1 },
+    },
+  );
+  const results = extractAudits(psi);
+
+  it("splits audits into their categories, keeping the sort order", () => {
+    const grouped = groupAuditsByCategory(results);
+    expect(grouped.performance.opportunities.map((a) => a.id)).toEqual(["p-opp-big", "p-opp-small"]);
+    expect(grouped.performance.failed.map((a) => a.id)).toEqual(["p-fail"]);
+    expect(grouped.performance.passed.map((a) => a.id)).toEqual(["p-pass"]);
+    expect(grouped.accessibility.failed.map((a) => a.id)).toEqual(["a-fail-1", "a-fail-2"]);
+    expect(grouped.bestPractices).toEqual({ opportunities: [], failed: [], passed: [] });
+  });
+
+  it("gives a passed-only category empty opportunities and failed lists", () => {
+    expect(groupAuditsByCategory(results).seo).toMatchObject({
+      opportunities: [],
+      failed: [],
+      passed: [expect.objectContaining({ id: "s-pass" })],
+    });
+  });
+
+  it("does not mutate the input lists", () => {
+    const before = JSON.stringify(results);
+    groupAuditsByCategory(results);
+    expect(JSON.stringify(results)).toBe(before);
   });
 });

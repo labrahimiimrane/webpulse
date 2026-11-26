@@ -127,3 +127,18 @@ export function extractAudits(psi: PsiResponse): AuditResults {
   results.passed.sort(byTitle);
   return results;
 }
+
+export type CategoryAudits = Pick<AuditResults, "opportunities" | "failed" | "passed">;
+
+/** Splits results by category, keeping extractAudits' sort order. Every category key is present. */
+export function groupAuditsByCategory(results: AuditResults): Record<CategoryKey, CategoryAudits> {
+  const grouped = {} as Record<CategoryKey, CategoryAudits>;
+  for (const key of CATEGORY_ORDER) {
+    grouped[key] = {
+      opportunities: results.opportunities.filter((a) => a.category === key),
+      failed: results.failed.filter((a) => a.category === key),
+      passed: results.passed.filter((a) => a.category === key),
+    };
+  }
+  return grouped;
+}
