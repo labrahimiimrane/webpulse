@@ -8,12 +8,20 @@ const CELL_CLASS: Record<DetailsCell["kind"], string> = {
   number: "text-right font-mono whitespace-nowrap",
 };
 
-/** Third-party values render as text only: URLs are never links, thumbnails never images. */
-export function DetailsTable({ table }: { table: DetailsTableModel }) {
+/**
+ * Third-party values render as text only: URLs are never links, thumbnails never images.
+ * The scroll wrapper is a labelled, focusable region so keyboard users can scroll wide tables.
+ */
+export function DetailsTable({ table, label }: { table: DetailsTableModel; label: string }) {
   const numericColumns = table.rows[0]?.map((cell) => cell.kind === "number") ?? [];
   return (
     <div className="mt-3">
-      <div className="overflow-x-auto rounded-md border">
+      <div
+        role="region"
+        aria-label={`${label.replaceAll("`", "")} details`}
+        tabIndex={0}
+        className="overflow-x-auto rounded-md border focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+      >
         <table className="w-full border-collapse text-xs">
           <thead className="bg-muted">
             <tr>

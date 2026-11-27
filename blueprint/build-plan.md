@@ -49,7 +49,7 @@ Start with your first real slice of functionality.
 
 - [x] 16. **Loading and Error States** - Add polished loading skeletons, empty states, and clear API error feedback.
 - [x] 17. **Responsive Design Optimization** - Refine all pages and components for desktop, tablet, and mobile.
-- [ ] 18. **Accessibility and Performance** - Improve keyboard navigation, semantic HTML, image optimization, and application performance.
+- [x] 18. **Accessibility and Performance** - Improve keyboard navigation, semantic HTML, image optimization, and application performance.
 - [ ] 19. **SEO and Metadata** - Configure page titles, descriptions, Open Graph metadata, and appropriate SEO structure.
 - [ ] 20. **Deployment** - Configure environment variables and deploy the application to Vercel.
 

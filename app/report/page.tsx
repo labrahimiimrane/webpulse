@@ -38,7 +38,7 @@ async function ReportResult({ searchParams }: { searchParams: SearchParams }) {
     const copy = getErrorCopy(result.error.kind);
     return (
       <ErrorCard kind={result.error.kind} title={copy.title} body={copy.body} hints={copy.hints}>
-        <p className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-faint">
+        <p className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-muted-foreground">
           <span className="break-all">{parsed.url}</span>
           <DeviceLabel strategy={strategy} />
         </p>

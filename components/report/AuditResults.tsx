@@ -64,8 +64,8 @@ function AuditRow({ audit }: { audit: AuditResult }) {
           <p className="mt-2 text-xs">
             {audit.score === null ? "Not scored" : `Score ${audit.score} / 100 · ${RATING_LABEL[audit.rating]}`}
           </p>
-          {table && <DetailsTable table={table} />}
-          <p className="mt-3 font-mono text-xs text-faint">Audit ID: {audit.id}</p>
+          {table && <DetailsTable table={table} label={audit.title} />}
+          <p className="mt-3 font-mono text-xs text-muted-foreground">Audit ID: {audit.id}</p>
         </div>
       </details>
     </li>

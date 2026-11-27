@@ -22,7 +22,7 @@ const RANK_TILE: Record<Rating, string> = {
 function Block({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="mb-1 text-xs font-semibold tracking-wider text-faint uppercase">{label}</p>
+      <p className="mb-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">{label}</p>
       <p className="text-sm text-muted-foreground">{children}</p>
     </div>
   );
