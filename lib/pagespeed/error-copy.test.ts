@@ -41,4 +41,34 @@ describe("getErrorCopy", () => {
       expect(all).not.toContain(banned);
     }
   });
+
+  describe("hints", () => {
+    const kinds = Object.keys(ERROR_COPY) as PageSpeedErrorKind[];
+
+    it.each(kinds)("%s has at most 3 short, plain-text hints", (kind) => {
+      const hints = getErrorCopy(kind).hints ?? [];
+      expect(hints.length).toBeLessThanOrEqual(3);
+      for (const hint of hints) {
+        expect(hint.trim()).toBe(hint);
+        expect(hint.length).toBeGreaterThan(0);
+        expect(hint).toMatch(/^[A-Z].*\.$/);
+        expect(hint.match(/[.!?](\s|$)/g)).toHaveLength(1);
+        expect(hint).not.toMatch(/:\/\/|www\./);
+      }
+    });
+
+    it.each(["not_configured", "invalid_url"] as const)("%s has no hints", (kind) => {
+      expect(getErrorCopy(kind).hints).toBeUndefined();
+    });
+
+    it("suggests the other device for a timeout", () => {
+      expect(getErrorCopy("timeout").hints?.some((hint) => /other device/i.test(hint))).toBe(true);
+    });
+
+    it("gives every retryable kind at least one hint", () => {
+      for (const kind of kinds) {
+        if (getErrorCopy(kind).retryable) expect(getErrorCopy(kind).hints?.length).toBeGreaterThan(0);
+      }
+    });
+  });
 });

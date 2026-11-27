@@ -1,9 +1,9 @@
-import { Suspense, type ReactNode } from "react";
-import { CircleAlert } from "lucide-react";
+import { Suspense } from "react";
 import { Container } from "@/components/layout/Container";
 import { AnalysisLoading } from "@/components/report/AnalysisLoading";
 import { AuditResults } from "@/components/report/AuditResults";
 import { DeviceSwitch } from "@/components/report/DeviceSwitch";
+import { ErrorCard } from "@/components/report/ErrorCard";
 import { FieldData } from "@/components/report/FieldData";
 import { LabMetrics } from "@/components/report/LabMetrics";
 import { Recommendations } from "@/components/report/Recommendations";
@@ -12,7 +12,6 @@ import { RecordAnalysis } from "@/components/report/RecordAnalysis";
 import { BackHome, ReportHeader } from "@/components/report/ReportHeader";
 import { RetryButton } from "@/components/report/RetryButton";
 import { ScoreCards, SummaryBanner } from "@/components/report/ScoreCards";
-import { Card } from "@/components/ui/card";
 import { getPageSpeedReport } from "@/lib/pagespeed/cached";
 import { getErrorCopy } from "@/lib/pagespeed/error-copy";
 import { extractAudits } from "@/lib/report/audits";
@@ -37,8 +36,7 @@ async function ReportResult({ searchParams }: { searchParams: SearchParams }) {
   if (!parsed.ok) {
     const copy = getErrorCopy("invalid_url");
     return (
-      <ErrorCard title={copy.title}>
-        <p className="mb-4 text-sm text-muted-foreground">{copy.body}</p>
+      <ErrorCard kind="invalid_url" title={copy.title} body={copy.body}>
         <BackHome />
       </ErrorCard>
     );
@@ -49,8 +47,7 @@ async function ReportResult({ searchParams }: { searchParams: SearchParams }) {
   if (!result.ok) {
     const copy = getErrorCopy(result.error.kind);
     return (
-      <ErrorCard title={copy.title}>
-        <p className="mb-3 text-sm text-muted-foreground">{copy.body}</p>
+      <ErrorCard kind={result.error.kind} title={copy.title} body={copy.body} hints={copy.hints}>
         <p className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-faint">
           <span className="break-all">{parsed.url}</span>
           <DeviceLabel strategy={strategy} />
@@ -87,20 +84,6 @@ async function ReportResult({ searchParams }: { searchParams: SearchParams }) {
       <AuditResults results={audits} />
       <Recommendations recommendations={buildRecommendations(audits)} hasAudits={hasAudits} />
     </>
-  );
-}
-
-function ErrorCard({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <Card role="alert" className="gap-0 p-6">
-      <div className="flex items-start gap-3">
-        <CircleAlert className="mt-0.5 size-5 shrink-0 text-poor" aria-hidden="true" />
-        <div className="min-w-0">
-          <h1 className="mb-1 text-lg font-semibold">{title}</h1>
-          {children}
-        </div>
-      </div>
-    </Card>
   );
 }
 

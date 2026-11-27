@@ -1,13 +1,17 @@
 import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 import { ElapsedTime } from "./ElapsedTime";
 
 // Suspense fallback for /report. It's part of the static shell, so it can't read
 // searchParams; the URL and device appear when the result streams in.
 // PSI sends no progress events, so the bar is indeterminate rather than fake steps.
+// Only the progress card is announced; the skeleton below is decorative and mirrors
+// the report's grids so the page doesn't jump when the result arrives.
 export function AnalysisLoading() {
   return (
-    <div className="flex flex-col gap-5">
-      <Card role="status" className="gap-4 p-6 ring-primary/40">
+    <div>
+      <Card role="status" className="mb-8 gap-4 p-6 ring-primary/40">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="flex items-center gap-2 text-lg font-semibold">
@@ -26,14 +30,59 @@ export function AnalysisLoading() {
         </div>
       </Card>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-hidden="true">
-        {[0, 1, 2, 3].map((i) => (
-          <Card key={i} className="items-center gap-3 p-6">
-            <div className="size-28 animate-pulse rounded-full bg-skeleton" />
-            <div className="h-3.5 w-24 animate-pulse rounded-md bg-skeleton" />
-          </Card>
-        ))}
+      <div aria-hidden="true">
+        {/* Report header */}
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+          <div className="grid gap-2.5">
+            <Bone className="h-3 w-24" />
+            <Bone className="h-6 w-72 max-w-full" />
+            <Bone className="h-3.5 w-90 max-w-full" />
+          </div>
+          <Bone className="h-9 w-48" />
+        </div>
+
+        {/* Summary banner */}
+        <Bone className="mb-5 h-14 rounded-xl" />
+
+        {/* Score cards */}
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[0, 1, 2, 3].map((i) => (
+            <Card key={i} className="items-center gap-3 p-6">
+              <Bone className="size-28 rounded-full" />
+              <Bone className="h-3.5 w-24" />
+              <Bone className="h-5 w-18 rounded-full" />
+            </Card>
+          ))}
+        </div>
+
+        {/* Lab metrics */}
+        <p className="mt-8 mb-4 text-lg font-semibold tracking-tight text-muted-foreground">Performance metrics</p>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <Card key={i} className="gap-2 p-4">
+              <Bone className="h-2.5 w-10" />
+              <Bone className="h-6.5 w-18" />
+              <Bone className="h-1 w-full" />
+            </Card>
+          ))}
+        </div>
+
+        {/* Audit results */}
+        <p className="mt-8 mb-4 text-lg font-semibold tracking-tight text-muted-foreground">Audit results</p>
+        <Card className="gap-0 p-0">
+          {["w-[46%]", "w-[62%]", "w-[38%]", "w-[54%]"].map((width, i) => (
+            <div key={i} className="flex items-center gap-4 border-b px-4 py-3.5 last:border-b-0">
+              <Bone className="size-3.5 shrink-0 rounded-full" />
+              <Bone className={cn("h-3.5", width)} />
+              <Bone className="ml-auto h-3.5 w-16" />
+            </div>
+          ))}
+        </Card>
       </div>
     </div>
   );
+}
+
+function Bone({ className }: { className?: string }) {
+  return <Skeleton className={cn("bg-skeleton motion-reduce:animate-none", className)} />;
 }
