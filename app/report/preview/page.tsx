@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { FlaskConical } from "lucide-react";
 import { Container } from "@/components/layout/Container";
@@ -9,6 +10,8 @@ import { parseStrategy } from "@/lib/website-url";
 
 // Development-only: renders the full report from a static fixture so layouts can be
 // checked without PageSpeed calls. Never records a recent analysis. A 404 outside dev.
+
+export const metadata: Metadata = { title: "Report preview", robots: { index: false, follow: false } };
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 

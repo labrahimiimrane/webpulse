@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { Container } from "@/components/layout/Container";
 import { AnalysisLoading } from "@/components/report/AnalysisLoading";
 import { DeviceSwitch } from "@/components/report/DeviceSwitch";
@@ -10,12 +11,19 @@ import { ReportView } from "@/components/report/ReportView";
 import { RetryButton } from "@/components/report/RetryButton";
 import { getPageSpeedReport } from "@/lib/pagespeed/cached";
 import { getErrorCopy } from "@/lib/pagespeed/error-copy";
+import { reportTitle } from "@/lib/seo";
 import { parseStrategy, parseWebsiteUrl } from "@/lib/website-url";
 
 // PSI can take up to the client's 60 s timeout; leave headroom for rendering.
 export const maxDuration = 90;
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
+
+// Built from the query only: never calls PageSpeed. Report pages stay out of search
+// indexes (robots.ts also disallows /report so crawlers don't spend the API quota).
+export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
+  return { title: reportTitle((await searchParams).url), robots: { index: false, follow: false } };
+}
 
 async function ReportResult({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
