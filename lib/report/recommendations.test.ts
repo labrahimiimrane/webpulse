@@ -94,6 +94,55 @@ describe("buildRecommendations - priority", () => {
     expect(ids(recs)).toEqual(["a", "b"]);
   });
 
+  // The tests above vary one key at a time; these make keys disagree to pin the order
+  // tier > rating > savings > title against a reordered comparator.
+  it("applies tier, then rating, then savings when they conflict", () => {
+    const recs = buildRecommendations(
+      results({
+        opportunities: [
+          audit("perf-ni-big", { status: "opportunity", rating: "needs-improvement", savingsMs: 5000 }),
+          audit("perf-poor-small", { status: "opportunity", savingsMs: 100 }),
+        ],
+        failed: [audit("seo-poor", { category: "seo" }), audit("perf-poor-none")],
+      }),
+    );
+    expect(ids(recs)).toEqual(["perf-poor-small", "perf-poor-none", "perf-ni-big", "seo-poor"]);
+  });
+
+  it("puts tier before rating", () => {
+    const recs = buildRecommendations(
+      results({
+        failed: [
+          audit("seo-poor", { category: "seo", rating: "poor" }),
+          audit("a11y-ni", { category: "accessibility", rating: "needs-improvement" }),
+        ],
+      }),
+    );
+    expect(ids(recs)).toEqual(["a11y-ni", "seo-poor"]);
+  });
+
+  it("puts rating before savings", () => {
+    const recs = buildRecommendations(
+      results({
+        opportunities: [audit("ni-big", { status: "opportunity", rating: "needs-improvement", savingsMs: 9000 })],
+        failed: [audit("poor-none", { rating: "poor" })],
+      }),
+    );
+    expect(ids(recs)).toEqual(["poor-none", "ni-big"]);
+  });
+
+  it("puts savings before title", () => {
+    const recs = buildRecommendations(
+      results({
+        opportunities: [
+          audit("a-small", { status: "opportunity", title: "A", savingsMs: 100 }),
+          audit("z-big", { status: "opportunity", title: "Z", savingsMs: 2000 }),
+        ],
+      }),
+    );
+    expect(ids(recs)).toEqual(["z-big", "a-small"]);
+  });
+
   it("assigns contiguous 1-based priorities", () => {
     const recs = buildRecommendations(results({ failed: [audit("x"), audit("y"), audit("z")] }));
     expect(recs.map((r) => r.priority)).toEqual([1, 2, 3]);

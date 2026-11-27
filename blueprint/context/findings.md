@@ -15,13 +15,13 @@
 **Suggested fix:** Use the column index as the key for `<th>`/`<td>` (the column order is fixed per render), or drop repeated keys in `parseDetailsTable` (`lib/report/audit-details.ts:87`). Add a test for repeated keys. No current requirement is lost.
 **Resolution:** fixed 2026-11-27 by fix `drop-duplicate-detail-table-columns`. `parseDetailsTable` now keeps only the first heading per key (first label and type win, order preserved), so column keys are unique and `DetailsTable`'s `column.key` React keys can no longer collide. Added 3 tests in `lib/report/audit-details.test.ts`: first-wins with aligned cells, unique keys, and repeats next to an empty key. They fail against the previous parser. Awaiting `/audit` to close.
 
-### F-06 [P3] open - Priority-key precedence is not pinned by tests
+### F-06 [P3] fixed - Priority-key precedence is not pinned by tests
 
 **File:** lib/report/recommendations.test.ts:54
 **Found:** 2026-11-26 by /audit independent (scope: current; lens: tests)
 **Why it matters:** The tier, rating, savings and title tests each vary one key while the others are equal, as the spec asks. No test makes two keys disagree. So a regression that reorders the comparator in `lib/report/recommendations.ts:36-43` would still pass, for example rating before tier (an SEO "poor" audit ranked above a performance "needs improvement" one) or savings before rating. The current code is correct: a reviewer probe ranked perf-poor-with-savings, perf-poor-no-savings, perf-ni, then seo-poor. Only the regression guard is missing.
 **Suggested fix:** Add one precedence test with conflicting keys, for example `seo` poor, performance needs-improvement with large savings, performance poor without savings, and performance poor with small savings. Assert the full order `[perf-poor-small, perf-poor-none, perf-ni-big, seo-poor]`. No current requirement is lost.
-**Resolution:**
+**Resolution:** fixed 2026-11-27 by fix `recommendation-priority-precedence-tests`. Added 4 conflicting-key tests to `lib/report/recommendations.test.ts`: the full order `[perf-poor-small, perf-poor-none, perf-ni-big, seo-poor]`, tier before rating, rating before savings, and savings before title. Mutation checks pass: rating-before-tier fails 2 tests, savings-before-rating fails 2, and title-before-savings fails 3. The comparator was restored each time, with an empty diff. Awaiting `/audit` to close.
 
 ### F-07 [P3] open - `isSafeHttpsUrl` is now a test-only export
 
