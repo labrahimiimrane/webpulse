@@ -36,7 +36,7 @@ npm run dev                  # http://localhost:3000
 
 The quickest way to create the key is the **Get a Key** button on
 [Google's PageSpeed Insights get-started page](https://developers.google.com/speed/docs/insights/v5/get-started):
-choose a new project, then copy the `AIza…` key. To create it in the Console
+choose a new project, then copy the key (it starts with `AIza`). To create it in the Console
 instead:
 
 1. In [Google Cloud Console](https://console.cloud.google.com/), open
@@ -81,7 +81,7 @@ instead:
 
 | On-screen message | Likely cause | Fix |
 | --- | --- | --- |
-| Analysis is temporarily unavailable | `PAGESPEED_API_KEY` is missing, invalid (log shows `status: 400`), or not allowed to use PageSpeed (log shows `status: 403`: the API isn't enabled in the key's project, the key's API restrictions exclude it, or an org policy or billing blocks it) | Check the key is an `AIza…` API key (not an OAuth client secret) for a project with the **PageSpeed Insights API** enabled and no application restrictions. If in doubt, create a fresh one with **Get a Key** (see [Environment](#environment)). Set it for the right Vercel environment, then redeploy |
+| Analysis is temporarily unavailable | `PAGESPEED_API_KEY` is missing, invalid (log shows `status: 400`), or not allowed to use PageSpeed (log shows `status: 403`: the API isn't enabled in the key's project, the key's API restrictions exclude it, or an org policy or billing blocks it) | Check the key is an API key starting with `AIza` (not an OAuth client secret) for a project with the **PageSpeed Insights API** enabled and no application restrictions. If in doubt, create a fresh one with **Get a Key** (see [Environment](#environment)). Set it for the right Vercel environment, then redeploy |
 | Too many analyses right now | The PageSpeed quota for the key is used up (HTTP 429) | Wait, or raise the quota in Google Cloud Console |
 | The analysis took too long | Google didn't finish within 60 s | Retry, or try the other device |
 | We couldn't load this page | Google couldn't load the analyzed site | Check the site is public and loads in a browser |

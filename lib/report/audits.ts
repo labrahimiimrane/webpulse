@@ -16,7 +16,7 @@ export type AuditStatus = "opportunity" | "failed" | "passed";
 export type AuditResult = {
   id: string;
   title: string;
-  /** Kept for feature 12; not rendered yet. */
+  /** Lighthouse's description, inline Markdown. */
   description: string | null;
   category: CategoryKey;
   /** Normalized 0-100. */
@@ -27,7 +27,7 @@ export type AuditResult = {
   /** Opportunities only. */
   savingsMs: number | null;
   savingsDisplay: string | null;
-  /** Passed through untouched for feature 12. */
+  /** Raw Lighthouse `details`, parsed for display by parseDetailsTable. */
   details: unknown;
 };
 

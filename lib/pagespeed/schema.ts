@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-// PSI v5 response envelope. Loose objects let unknown fields through;
-// features 6-8 tighten the parts they read. Null scores stay null.
+// PSI v5 response envelope. Loose objects let unknown fields through; the report
+// modules validate the parts they read. Null scores stay null.
 
 const categorySchema = z.looseObject({
   id: z.string(),
