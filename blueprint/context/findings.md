@@ -47,10 +47,10 @@
 **Suggested fix:** Record the deviations and their reasons in the spec through the normal spec-revision path: In scope, Data / contracts, Notes, and the superseded `PageSpeedFailure` text. Alternatively revert to `{ revalidate: 600, expire: 600 }` if the background-refresh window is unwanted. Either choice needs the user's explicit decision. No current requirement is lost.
 **Resolution:**
 
-### F-11 [P3] open - `getPageSpeedReport` failure mapping has no regression test
+### F-11 [P3] fixed - `getPageSpeedReport` failure mapping has no regression test
 
 **File:** lib/pagespeed/cached.ts:34
 **Found:** 2026-11-26 by /audit independent (scope: current; lens: tests)
 **Why it matters:** F-08 was a defect in exactly this mapping, and it passed tests, lint and build. Step 4 tests the digest codec only. Nothing pins `getPageSpeedReport`'s contract: success becomes `{ ok: true, data }`, a thrown error carrying a valid failure digest becomes `{ ok: false, error }`, and a foreign digest, a missing digest or a non-object throw is rethrown. A regression such as returning `ok: false` for unknown errors, which would hide Next's internal digests (prerender-interrupted, dynamic-usage) and break PPR, or checking `instanceof` again, would still pass `npm test`. Under Vitest, `'use cache: remote'` is an inert string and `server-only` is already stubbed (`vitest.config.ts`), so the outer mapping can be unit-tested by mocking `next/cache` (`cacheLife`, `cacheTag`) and `./client` (`runPageSpeed`). The Flight boundary itself remains a runtime check.
 **Suggested fix:** Add `lib/pagespeed/cached.test.ts` with `vi.mock("next/cache")` and `vi.mock("./client")`, covering: success; each failure kind becomes `ok: false` with the right kind and status; an error with a foreign digest is rethrown; a plain `Error` is rethrown; a thrown string is rethrown. No current requirement is lost.
-**Resolution:**
+**Resolution:** fixed 2026-11-27 by fix `getpagespeedreport-failure-mapping-tests`. Added `lib/pagespeed/cached.test.ts` (22 cases), mocking `next/cache` and `./client` and using the real digest codec. It covers success and the cache tag, all 7 failure kinds with and without a status, a digest on a plain Error, a foreign digest rethrown (Next internals and an unknown PAGESPEED kind), a no-digest Error rethrown, and a thrown string rethrown. A mutation check (rethrow replaced by `ok: false`) failed exactly the 5 rethrow cases. Awaiting `/audit` to close.
