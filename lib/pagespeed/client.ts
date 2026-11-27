@@ -51,10 +51,13 @@ function errorMessageOf(body: unknown): string {
 function classifyHttpError(status: number, body: unknown): PageSpeedResult {
   if (status === 429) return fail("rate_limited", status);
   const message = errorMessageOf(body);
-  if ((status === 400 || status === 403) && /API_KEY_INVALID|API key/i.test(message)) {
-    return fail("not_configured", status);
-  }
+  // A site that failed to load wins, even if its own status code appears in the message.
   if (message.includes("Lighthouse returned error")) return fail("unreachable", status);
+  // PSI answers 403 only when the key or its project isn't allowed to use the API
+  // (PERMISSION_DENIED: API disabled, key restrictions, org policy, billing). That's
+  // configuration, not a transient Google error, so retrying never helps.
+  if (status === 403) return fail("not_configured", status);
+  if (status === 400 && /API_KEY_INVALID|API key/i.test(message)) return fail("not_configured", status);
   return fail("upstream", status);
 }
 

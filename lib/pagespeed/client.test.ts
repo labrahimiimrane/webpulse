@@ -142,8 +142,45 @@ describe("runPageSpeed - error classification", () => {
   });
 
   it.each([
+    ["a bare permission error", { error: { code: 403, message: "The caller does not have permission" } }],
+    [
+      "Google's PERMISSION_DENIED / ACCESS_DENIED body",
+      {
+        error: {
+          code: 403,
+          message: "Permission denied on the service.",
+          errors: [{ message: "Permission denied on the service.", domain: "global", reason: "forbidden" }],
+          status: "PERMISSION_DENIED",
+          details: [
+            {
+              "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+              reason: "ACCESS_DENIED",
+              domain: "googleapis.com",
+              metadata: { service: "pagespeedonline.googleapis.com" },
+            },
+          ],
+        },
+      },
+    ],
+  ])("not_configured on 403 with %s", async (_label, body) => {
+    const fetchImpl = mockFetch(async () => jsonResponse(body, 403));
+    expect(await kindFor(fetchImpl)).toEqual({ kind: "not_configured", status: 403 });
+  });
+
+  it("unreachable on 403 when Lighthouse couldn't load the page", async () => {
+    const body = {
+      error: {
+        code: 403,
+        message: "Lighthouse returned error: ERRORED_DOCUMENT_REQUEST. Lighthouse was unable to reliably load the page. (Status code: 403)",
+      },
+    };
+    const fetchImpl = mockFetch(async () => jsonResponse(body, 403));
+    expect(await kindFor(fetchImpl)).toEqual({ kind: "unreachable", status: 403 });
+  });
+
+  it.each([
     [500, { error: { code: 500, message: "Internal error" } }],
-    [403, { error: { code: 403, message: "The caller does not have permission" } }],
+    [400, { error: { code: 400, message: "Invalid value at 'category'" } }],
   ])("upstream with status on other non-2xx (%i)", async (status, body) => {
     const fetchImpl = mockFetch(async () => jsonResponse(body, status));
     expect(await kindFor(fetchImpl)).toEqual({ kind: "upstream", status });

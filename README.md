@@ -81,11 +81,10 @@ instead:
 
 | On-screen message | Likely cause | Fix |
 | --- | --- | --- |
-| Analysis is temporarily unavailable | `PAGESPEED_API_KEY` is missing, or Google rejected it (log shows `status: 400`/`403`) | Check the key is an `AIza…` API key for a project with the PageSpeed Insights API enabled, set for the right Vercel environment, then redeploy |
+| Analysis is temporarily unavailable | `PAGESPEED_API_KEY` is missing, invalid (log shows `status: 400`), or not allowed to use PageSpeed (log shows `status: 403`: the API isn't enabled in the key's project, the key's API restrictions exclude it, or an org policy or billing blocks it) | Check the key is an `AIza…` API key (not an OAuth client secret) for a project with the **PageSpeed Insights API** enabled and no application restrictions. If in doubt, create a fresh one with **Get a Key** (see [Environment](#environment)). Set it for the right Vercel environment, then redeploy |
 | Too many analyses right now | The PageSpeed quota for the key is used up (HTTP 429) | Wait, or raise the quota in Google Cloud Console |
 | The analysis took too long | Google didn't finish within 60 s | Retry, or try the other device |
 | We couldn't load this page | Google couldn't load the analyzed site | Check the site is public and loads in a browser |
-| The analysis service had a problem, and it appears instantly every time | Google denied the key access to the PageSpeed service (Google's `PERMISSION_DENIED`; log shows `kind: 'upstream', status: 403`) | In the key's Google Cloud project, enable **PageSpeed Insights API**. Check that the key's **API restrictions** include it and that billing or org policy doesn't block it. Then retry; no redeploy is needed if the key itself didn't change |
 | The analysis service had a problem / We got an unexpected result | A temporary error from Google | Retry in a moment |
 | This report link doesn't contain a valid website address | The `url` in the link is missing, private (like `localhost`) or malformed | Start again from the homepage |
 
