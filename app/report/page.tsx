@@ -7,7 +7,9 @@ import { DeviceSwitch } from "@/components/report/DeviceSwitch";
 import { FieldData } from "@/components/report/FieldData";
 import { LabMetrics } from "@/components/report/LabMetrics";
 import { Recommendations } from "@/components/report/Recommendations";
-import { BackHome, DeviceLabel, ReportHeader } from "@/components/report/ReportHeader";
+import { DeviceLabel } from "@/components/report/DeviceLabel";
+import { RecordAnalysis } from "@/components/report/RecordAnalysis";
+import { BackHome, ReportHeader } from "@/components/report/ReportHeader";
 import { RetryButton } from "@/components/report/RetryButton";
 import { ScoreCards, SummaryBanner } from "@/components/report/ScoreCards";
 import { Card } from "@/components/ui/card";
@@ -70,6 +72,7 @@ async function ReportResult({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <>
+      <RecordAnalysis url={parsed.url} strategy={strategy} analyzedAt={lighthouse.fetchTime} />
       <ReportHeader
         finalUrl={finalUrl}
         requestedUrl={parsed.url}

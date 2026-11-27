@@ -41,9 +41,9 @@ Start with your first real slice of functionality.
 ### Report experience
 
 - [x] 14. **Mobile and Desktop Reports** - Allow users to switch between device strategies and view the corresponding analysis.
-- [ ] 15. **Analysis Session Management** - Keep the current report available during the browser session and support running another analysis.
+- [x] 15. **Analysis Session Management** - Keep the current report available during the browser session and support running another analysis.
   - [x] 15a. **Report Caching and Re-run** - Cache successful analyses on the server for 10 minutes and let users re-run a fresh analysis.
-  - [ ] 15b. **Run Another Analysis** - Add a header URL form and a recent-analyses list for the current browser session.
+  - [x] 15b. **Run Another Analysis** - Add a header URL form and a recent-analyses list for the current browser session.
 
 ### Final improvements
 

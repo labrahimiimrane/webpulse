@@ -1,23 +1,13 @@
 import Link from "next/link";
-import { ArrowLeft, CalendarDays, CornerDownRight, Gauge, Monitor, Smartphone } from "lucide-react";
+import { ArrowLeft, CalendarDays, CornerDownRight, Gauge } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatAnalysisDate } from "@/lib/report/format";
 import type { Strategy } from "@/lib/website-url";
 import { AnalysisAge } from "./AnalysisAge";
+import { AnalyzeAnotherForm } from "./AnalyzeAnotherForm";
 import { DeviceSwitch } from "./DeviceSwitch";
+import { RecentAnalyses } from "./RecentAnalyses";
 import { RerunButton } from "./RerunButton";
-
-const DEVICE_LABEL: Record<Strategy, string> = { mobile: "Mobile", desktop: "Desktop" };
-
-export function DeviceLabel({ strategy }: { strategy: Strategy }) {
-  const Icon = strategy === "desktop" ? Monitor : Smartphone;
-  return (
-    <span className="inline-flex items-center gap-1.5">
-      <Icon className="size-3.5" aria-hidden="true" />
-      {DEVICE_LABEL[strategy]}
-    </span>
-  );
-}
 
 export function BackHome() {
   return (
@@ -63,13 +53,14 @@ export function ReportHeader({ finalUrl, requestedUrl, fetchTime, lighthouseVers
             Lighthouse {lighthouseVersion}
           </li>
         </ul>
-        <div className="mt-3">
+        <div className="mt-3 flex flex-wrap items-start gap-3">
           <RerunButton url={requestedUrl} strategy={strategy} />
+          <RecentAnalyses currentUrl={requestedUrl} strategy={strategy} />
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-start gap-3">
         <DeviceSwitch url={requestedUrl} strategy={strategy} />
-        <BackHome />
+        <AnalyzeAnotherForm strategy={strategy} />
       </div>
     </header>
   );

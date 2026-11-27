@@ -1,13 +1,13 @@
 "use client";
 
-import { useRef, useState, useTransition, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { ArrowRight, CircleAlert, Globe, LoaderCircle, Monitor, Smartphone, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { buildReportHref, parseWebsiteUrl, type Strategy } from "@/lib/website-url";
+import type { Strategy } from "@/lib/website-url";
+import { useAnalyzeSubmit } from "./useAnalyzeSubmit";
 
 const ERROR_ID = "website-url-error";
 
@@ -17,30 +17,13 @@ const DEVICES: { value: Strategy; label: string; icon: LucideIcon }[] = [
 ];
 
 export function AnalyzeForm() {
-  const router = useRouter();
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [value, setValue] = useState("");
-  const [error, setError] = useState<string | null>(null);
   const [strategy, setStrategy] = useState<Strategy>("mobile");
-  const [isPending, startTransition] = useTransition();
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (isPending) return;
-
-    const parsed = parseWebsiteUrl(value);
-    if (!parsed.ok) {
-      setError(parsed.error);
-      inputRef.current?.focus();
-      return;
-    }
-    startTransition(() => router.push(buildReportHref(parsed.url, strategy)));
-  }
+  const { inputRef, value, error, isPending, onChange, onSubmit } = useAnalyzeSubmit(strategy);
 
   return (
     <div className="mx-auto max-w-170">
       <Card id="analyze" className="scroll-mt-24 gap-0 p-2 text-left shadow-lg shadow-foreground/5">
-        <form noValidate onSubmit={handleSubmit} className="flex flex-col">
+        <form noValidate onSubmit={onSubmit} className="flex flex-col">
           <div className="flex flex-col gap-2 sm:flex-row">
           <label htmlFor="website-url" className="sr-only">
             Website URL
@@ -66,10 +49,7 @@ export function AnalyzeForm() {
               spellCheck={false}
               placeholder="https://your-website.com"
               value={value}
-              onChange={(e) => {
-                setValue(e.target.value);
-                if (error) setError(null);
-              }}
+              onChange={(e) => onChange(e.target.value)}
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? ERROR_ID : undefined}
               className="h-11 border-0 bg-transparent px-0 text-base shadow-none focus-visible:ring-0 aria-invalid:ring-0 md:text-base dark:bg-transparent"
