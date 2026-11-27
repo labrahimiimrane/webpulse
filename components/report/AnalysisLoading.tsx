@@ -5,7 +5,8 @@ import { ElapsedTime } from "./ElapsedTime";
 
 // Suspense fallback for /report. It's part of the static shell, so it can't read
 // searchParams; the URL and device appear when the result streams in.
-// PSI sends no progress events, so the bar is indeterminate rather than fake steps.
+// PSI sends no progress events, so the bar is a time-based estimate: it fills fast,
+// then slows and holds at 90% so it never claims completion. Hidden under reduced motion.
 // Only the progress card is announced; the skeleton below is decorative and mirrors
 // the report's grids so the page doesn't jump when the result arrives.
 export function AnalysisLoading() {
@@ -25,8 +26,8 @@ export function AnalysisLoading() {
           </div>
           <ElapsedTime />
         </div>
-        <div className="relative h-1 overflow-hidden rounded-full bg-track" aria-hidden="true">
-          <div className="absolute inset-y-0 w-1/3 animate-[analysis-progress_1.6s_ease-in-out_infinite] rounded-full bg-primary" />
+        <div className="h-1 overflow-hidden rounded-full bg-track motion-reduce:hidden" aria-hidden="true">
+          <div className="h-full origin-left animate-[analysis-fill_60s_ease-out_forwards] rounded-full bg-primary" />
         </div>
       </Card>
 

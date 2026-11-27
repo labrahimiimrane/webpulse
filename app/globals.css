@@ -177,13 +177,21 @@
   }
 }
 
-/* Indeterminate bar for the analysis loading card (no real progress events exist). */
-@keyframes analysis-progress {
+/* Time-based fill for the analysis loading card. PSI sends no progress events, so
+   this is an estimate over a 60s run: ~30% at 5s, ~60% at 20s, holding at 90%
+   (forwards) until the report replaces the card. It never claims completion. */
+@keyframes analysis-fill {
   0% {
-    left: -33%;
+    transform: scaleX(0);
+  }
+  8% {
+    transform: scaleX(0.3);
+  }
+  33% {
+    transform: scaleX(0.6);
   }
   100% {
-    left: 100%;
+    transform: scaleX(0.9);
   }
 }
 
