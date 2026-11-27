@@ -1,0 +1,111 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowRight, History, Trash2 } from "lucide-react";
+import { DeviceLabel } from "@/components/report/DeviceLabel";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { formatAnalysisDate } from "@/lib/report/format";
+import type { HistoryEntry } from "@/lib/report/history";
+import { clearHistory, deleteHistory, listHistory } from "@/lib/report/history-store";
+import { CATEGORY_LABEL, CATEGORY_ORDER, extractCategoryScores } from "@/lib/report/scores";
+import { HistoryMessage, HistoryUnavailable } from "./HistoryStates";
+
+type State = { status: "loading" } | { status: "unavailable" } | { status: "ready"; entries: HistoryEntry[] };
+
+function Scores({ entry }: { entry: HistoryEntry }) {
+  const scores = extractCategoryScores(entry.snapshot);
+  return (
+    <dl className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+      {CATEGORY_ORDER.map((key) => (
+        <div key={key} className="flex gap-1">
+          <dt>{CATEGORY_LABEL[key]}</dt>
+          <dd className="font-mono font-medium text-foreground">{scores[key] ?? "unavailable"}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** This browser's saved analyses, newest first, with open, delete and clear. */
+export function HistoryList() {
+  const [state, setState] = useState<State>({ status: "loading" });
+
+  const load = useCallback(() => {
+    void listHistory().then((result) =>
+      setState(result.ok ? { status: "ready", entries: result.value } : { status: "unavailable" }),
+    );
+  }, []);
+
+  useEffect(load, [load]);
+
+  async function onDelete(id: string) {
+    const result = await deleteHistory(id);
+    if (result.ok) load();
+    else setState({ status: "unavailable" });
+  }
+
+  async function onClear() {
+    if (!window.confirm("Clear all saved analyses from this browser? This can't be undone.")) return;
+    const result = await clearHistory();
+    if (result.ok) load();
+    else setState({ status: "unavailable" });
+  }
+
+  if (state.status === "loading") return <p className="text-sm text-muted-foreground">Loading history…</p>;
+  if (state.status === "unavailable") return <HistoryUnavailable />;
+  if (state.entries.length === 0) {
+    return (
+      <HistoryMessage icon={History} title="No saved analyses yet">
+        Every report you open is saved here automatically.{" "}
+        <Link href="/" className="font-medium text-primary underline-offset-4 hover:underline">
+          Analyze a website
+        </Link>
+      </HistoryMessage>
+    );
+  }
+
+  return (
+    <>
+      <ul className="grid gap-3">
+        {state.entries.map((entry) => {
+          const date = formatAnalysisDate(entry.analyzedAt);
+          return (
+            <li key={entry.id}>
+              <Card className="flex-row flex-wrap items-center justify-between gap-4 p-4">
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <p className="font-mono text-sm break-all">{entry.url}</p>
+                  <p className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
+                    <DeviceLabel strategy={entry.strategy} />
+                    {date && <time dateTime={entry.analyzedAt}>{date}</time>}
+                  </p>
+                  <Scores entry={entry} />
+                </div>
+                <div className="flex shrink-0 gap-2">
+                  <Button asChild size="sm">
+                    <Link href={`/history?id=${encodeURIComponent(entry.id)}`}>
+                      Open
+                      <ArrowRight aria-hidden="true" />
+                    </Link>
+                  </Button>
+                  <Button type="button" variant="outline" size="sm" onClick={() => void onDelete(entry.id)}>
+                    <Trash2 aria-hidden="true" />
+                    Delete
+                    <span className="sr-only"> {entry.url}</span>
+                  </Button>
+                </div>
+              </Card>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-xs text-muted-foreground">Saved only in this browser. Clearing site data removes it.</p>
+        <Button type="button" variant="ghost" size="sm" onClick={() => void onClear()}>
+          Clear history
+        </Button>
+      </div>
+    </>
+  );
+}

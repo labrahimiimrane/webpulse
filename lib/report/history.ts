@@ -1,0 +1,122 @@
+// Saved analysis history (browser-local). Pure and client-safe: stored entries are
+// untrusted, so every read is validated here before anything renders.
+import { psiResponseSchema, type PsiResponse } from "@/lib/pagespeed/schema";
+import { parseWebsiteUrl, type Strategy } from "@/lib/website-url";
+
+export const HISTORY_LIMIT = 20;
+const VERSION = 1;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export type HistoryEntry = {
+  v: 1;
+  id: string;
+  url: string;
+  strategy: Strategy;
+  /** PSI `lighthouseResult.fetchTime`. */
+  analyzedAt: string;
+  savedAt: string;
+  snapshot: PsiResponse;
+};
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function definedOnly<T extends Record<string, unknown>>(obj: T): T {
+  return Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined)) as T;
+}
+
+/** Keeps only what the report renders; drops screenshots, i18n, timing and unreferenced audits. */
+export function toHistorySnapshot(psi: PsiResponse): PsiResponse {
+  const lh = psi.lighthouseResult;
+  const categories: PsiResponse["lighthouseResult"]["categories"] = {};
+  const referenced = new Set<string>();
+  for (const [key, category] of Object.entries(lh.categories)) {
+    categories[key] = definedOnly({ id: category.id, title: category.title, score: category.score, auditRefs: category.auditRefs });
+    if (Array.isArray(category.auditRefs)) {
+      for (const ref of category.auditRefs) if (isObject(ref) && typeof ref.id === "string") referenced.add(ref.id);
+    }
+  }
+  const audits: PsiResponse["lighthouseResult"]["audits"] = {};
+  for (const [key, audit] of Object.entries(lh.audits)) {
+    if (!referenced.has(key)) continue;
+    audits[key] = definedOnly({
+      id: audit.id,
+      title: audit.title,
+      description: audit.description,
+      score: audit.score,
+      scoreDisplayMode: audit.scoreDisplayMode,
+      displayValue: audit.displayValue,
+      numericValue: audit.numericValue,
+      details: audit.details,
+    });
+  }
+  return definedOnly({
+    id: psi.id,
+    analysisUTCTimestamp: psi.analysisUTCTimestamp,
+    loadingExperience: psi.loadingExperience,
+    lighthouseResult: definedOnly({
+      requestedUrl: lh.requestedUrl,
+      finalUrl: lh.finalUrl,
+      finalDisplayedUrl: lh.finalDisplayedUrl,
+      mainDocumentUrl: lh.mainDocumentUrl,
+      lighthouseVersion: lh.lighthouseVersion,
+      fetchTime: lh.fetchTime,
+      runtimeError: lh.runtimeError,
+      categories,
+      audits,
+    }),
+  });
+}
+
+export function createHistoryEntry(
+  input: { url: string; strategy: Strategy; snapshot: PsiResponse },
+  meta: { id: string; savedAt: string },
+): HistoryEntry {
+  return {
+    v: VERSION,
+    id: meta.id,
+    url: input.url,
+    strategy: input.strategy,
+    analyzedAt: input.snapshot.lighthouseResult.fetchTime,
+    savedAt: meta.savedAt,
+    snapshot: input.snapshot,
+  };
+}
+
+const validDate = (value: unknown): value is string => typeof value === "string" && !Number.isNaN(new Date(value).getTime());
+
+/** The entry when every field checks out, else null. */
+export function parseHistoryEntry(value: unknown): HistoryEntry | null {
+  if (!isObject(value) || value.v !== VERSION) return null;
+  const { id, url, strategy, analyzedAt, savedAt, snapshot } = value;
+  if (typeof id !== "string" || !UUID.test(id)) return null;
+  if (typeof url !== "string") return null;
+  const parsedUrl = parseWebsiteUrl(url);
+  if (!parsedUrl.ok) return null;
+  if (strategy !== "mobile" && strategy !== "desktop") return null;
+  if (!validDate(analyzedAt) || !validDate(savedAt)) return null;
+  const parsedSnapshot = psiResponseSchema.safeParse(snapshot);
+  if (!parsedSnapshot.success || parsedSnapshot.data.lighthouseResult.fetchTime !== analyzedAt) return null;
+  return { v: VERSION, id, url: parsedUrl.url, strategy, analyzedAt, savedAt, snapshot: parsedSnapshot.data };
+}
+
+/** One analysis = URL + device + PSI fetch time; a cached reload of it has the same key. */
+export function historyKey(entry: Pick<HistoryEntry, "url" | "strategy" | "analyzedAt">): string {
+  return `${entry.strategy}\n${entry.url}\n${entry.analyzedAt}`;
+}
+
+export function sortHistory(list: HistoryEntry[]): HistoryEntry[] {
+  return [...list].sort((a, b) => new Date(b.savedAt).getTime() - new Date(a.savedAt).getTime());
+}
+
+/** Newest first, capped at HISTORY_LIMIT. An already-saved analysis keeps its entry (and id). */
+export function addHistoryEntry(list: HistoryEntry[], entry: HistoryEntry): HistoryEntry[] {
+  const key = historyKey(entry);
+  if (list.some((item) => historyKey(item) === key)) return list;
+  return [entry, ...list].slice(0, HISTORY_LIMIT);
+}
+
+export function removeHistoryEntry(list: HistoryEntry[], id: string): HistoryEntry[] {
+  return list.filter((item) => item.id !== id);
+}

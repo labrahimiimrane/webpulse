@@ -10,11 +10,24 @@ import { AuditResults } from "./AuditResults";
 import { FieldData } from "./FieldData";
 import { LabMetrics } from "./LabMetrics";
 import { Recommendations } from "./Recommendations";
-import { ReportHeader } from "./ReportHeader";
+import { ReportHeader, type ReportVariant } from "./ReportHeader";
 import { ScoreCards, SummaryBanner } from "./ScoreCards";
 
-/** The full report body for one successful analysis. `url` is the normalized requested URL. */
-export function ReportView({ data, url, strategy }: { data: PsiResponse; url: string; strategy: Strategy }) {
+/**
+ * The full report body for one successful analysis. `url` is the normalized requested URL.
+ * `saved` renders a stored copy from history (no Re-run or Recent analyses).
+ */
+export function ReportView({
+  data,
+  url,
+  strategy,
+  variant = "live",
+}: {
+  data: PsiResponse;
+  url: string;
+  strategy: Strategy;
+  variant?: ReportVariant;
+}) {
   const lighthouse = data.lighthouseResult;
   const finalUrl = lighthouse.finalDisplayedUrl ?? lighthouse.finalUrl ?? lighthouse.requestedUrl;
   const scores = extractCategoryScores(data);
@@ -29,6 +42,7 @@ export function ReportView({ data, url, strategy }: { data: PsiResponse; url: st
         fetchTime={lighthouse.fetchTime}
         lighthouseVersion={lighthouse.lighthouseVersion}
         strategy={strategy}
+        variant={variant}
       />
       <SummaryBanner summary={summarizeScores(scores)} />
       <ScoreCards scores={scores} />

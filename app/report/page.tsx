@@ -9,8 +9,10 @@ import { RecordAnalysis } from "@/components/report/RecordAnalysis";
 import { BackHome } from "@/components/report/ReportHeader";
 import { ReportView } from "@/components/report/ReportView";
 import { RetryButton } from "@/components/report/RetryButton";
+import { SaveToHistory } from "@/components/report/SaveToHistory";
 import { getPageSpeedReport } from "@/lib/pagespeed/cached";
 import { getErrorCopy } from "@/lib/pagespeed/error-copy";
+import { toHistorySnapshot } from "@/lib/report/history";
 import { reportTitle } from "@/lib/seo";
 import { parseStrategy, parseWebsiteUrl } from "@/lib/website-url";
 
@@ -62,6 +64,7 @@ async function ReportResult({ searchParams }: { searchParams: SearchParams }) {
   return (
     <>
       <RecordAnalysis url={parsed.url} strategy={strategy} analyzedAt={result.data.lighthouseResult.fetchTime} />
+      <SaveToHistory url={parsed.url} strategy={strategy} snapshot={toHistorySnapshot(result.data)} />
       <ReportView data={result.data} url={parsed.url} strategy={strategy} />
     </>
   );

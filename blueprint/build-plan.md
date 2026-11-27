@@ -56,9 +56,8 @@ Start with your first real slice of functionality.
 ### Post-MVP enhancements
 
 - [x] 21. **PDF Report Export** - Allow users to export audit reports as professional PDF documents.
-- [ ] 22. **Analysis History** - Save and revisit previous website audit reports.
+- [x] 22. **Analysis History** - Save and revisit previous website audit reports.
 - [ ] 23. **Website Monitoring** - Schedule recurring audits and track website performance over time.
 - [ ] 24. **Multiple Website Projects** - Organize and manage audits for multiple websites.
 - [ ] 25. **Shareable Reports** - Generate shareable report links for clients and team members.
 - [ ] 26. **User Authentication** - Introduce accounts and private user workspaces.
-- [ ] 27. **Subscription Plans** - Introduce free and paid plans with analysis limits and premium features.

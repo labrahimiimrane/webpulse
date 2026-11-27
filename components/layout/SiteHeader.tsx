@@ -25,6 +25,9 @@ export function SiteHeader() {
           <Link href="/#features" className={NAV_LINK}>
             Features
           </Link>
+          <Link href="/history" className={NAV_LINK}>
+            History
+          </Link>
         </nav>
       </Container>
     </header>
