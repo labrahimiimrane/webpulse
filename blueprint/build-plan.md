@@ -51,7 +51,7 @@ Start with your first real slice of functionality.
 - [x] 17. **Responsive Design Optimization** - Refine all pages and components for desktop, tablet, and mobile.
 - [x] 18. **Accessibility and Performance** - Improve keyboard navigation, semantic HTML, image optimization, and application performance.
 - [x] 19. **SEO and Metadata** - Configure page titles, descriptions, Open Graph metadata, and appropriate SEO structure.
-- [ ] 20. **Deployment** - Configure environment variables and deploy the application to Vercel.
+- [x] 20. **Deployment** - Configure environment variables and deploy the application to Vercel.
 
 ### Post-MVP enhancements
 
