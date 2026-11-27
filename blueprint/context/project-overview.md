@@ -1,6 +1,6 @@
 # WebPulse - Project Overview
 
-<!-- blueprint:source-hash b3f01ec78d44d1806633de922b4b3950b5d9edaa6fffba92487c22e78d0ff03b -->
+<!-- blueprint:source-hash 28c3620fa3d09c7a5087e07997fbd33e42147f81d594683ec61b5cad54d12dd8 -->
 
 > A public website auditing tool that wraps Google PageSpeed Insights in a clear,
 > professional SaaS-style report: scores, metrics, audits, and recommendations.

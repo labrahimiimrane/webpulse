@@ -11,7 +11,7 @@ import { BackHome, DeviceLabel, ReportHeader } from "@/components/report/ReportH
 import { RetryButton } from "@/components/report/RetryButton";
 import { ScoreCards, SummaryBanner } from "@/components/report/ScoreCards";
 import { Card } from "@/components/ui/card";
-import { runPageSpeed } from "@/lib/pagespeed/client";
+import { getPageSpeedReport } from "@/lib/pagespeed/cached";
 import { getErrorCopy } from "@/lib/pagespeed/error-copy";
 import { extractAudits } from "@/lib/report/audits";
 import { extractFieldData } from "@/lib/report/field";
@@ -42,7 +42,7 @@ async function ReportResult({ searchParams }: { searchParams: SearchParams }) {
     );
   }
 
-  const result = await runPageSpeed(parsed.url, strategy);
+  const result = await getPageSpeedReport(parsed.url, strategy);
 
   if (!result.ok) {
     const copy = getErrorCopy(result.error.kind);
