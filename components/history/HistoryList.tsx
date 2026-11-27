@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, History, Trash2 } from "lucide-react";
+import { ArrowRight, History, LineChart, Trash2 } from "lucide-react";
 import { DeviceLabel } from "@/components/report/DeviceLabel";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -10,6 +10,7 @@ import { formatAnalysisDate } from "@/lib/report/format";
 import type { HistoryEntry } from "@/lib/report/history";
 import { clearHistory, deleteHistory, listHistory } from "@/lib/report/history-store";
 import { CATEGORY_LABEL, CATEGORY_ORDER, extractCategoryScores } from "@/lib/report/scores";
+import { groupHistoryBySite } from "@/lib/report/trends";
 import { HistoryMessage, HistoryUnavailable } from "./HistoryStates";
 
 type State = { status: "loading" } | { status: "unavailable" } | { status: "ready"; entries: HistoryEntry[] };
@@ -66,11 +67,14 @@ export function HistoryList() {
     );
   }
 
+  const runCounts = new Map(groupHistoryBySite(state.entries).map((g) => [`${g.strategy}\n${g.url}`, g.runs.length]));
+
   return (
     <>
       <ul className="grid gap-3">
         {state.entries.map((entry) => {
           const date = formatAnalysisDate(entry.analyzedAt);
+          const runs = runCounts.get(`${entry.strategy}\n${entry.url}`) ?? 1;
           return (
             <li key={entry.id}>
               <Card className="flex-row flex-wrap items-center justify-between gap-4 p-4">
@@ -82,13 +86,21 @@ export function HistoryList() {
                   </p>
                   <Scores entry={entry} />
                 </div>
-                <div className="flex shrink-0 gap-2">
+                <div className="flex shrink-0 flex-wrap gap-2">
                   <Button asChild size="sm">
                     <Link href={`/history?id=${encodeURIComponent(entry.id)}`}>
                       Open
                       <ArrowRight aria-hidden="true" />
                     </Link>
                   </Button>
+                  {runs >= 2 && (
+                    <Button asChild variant="outline" size="sm">
+                      <Link href={`/history?site=${encodeURIComponent(entry.url)}&strategy=${entry.strategy}`}>
+                        <LineChart aria-hidden="true" />
+                        Trend ({runs})
+                      </Link>
+                    </Button>
+                  )}
                   <Button type="button" variant="outline" size="sm" onClick={() => void onDelete(entry.id)}>
                     <Trash2 aria-hidden="true" />
                     Delete

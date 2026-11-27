@@ -1,6 +1,6 @@
 # WebPulse - Project Overview
 
-<!-- blueprint:source-hash 28c3620fa3d09c7a5087e07997fbd33e42147f81d594683ec61b5cad54d12dd8 -->
+<!-- blueprint:source-hash e6c5a59e867d01ac0692dcc2e7419ce91800ba8e74949200c1e9ad11b57d5079 -->
 
 > A public website auditing tool that wraps Google PageSpeed Insights in a clear,
 > professional SaaS-style report: scores, metrics, audits, and recommendations.
@@ -61,6 +61,8 @@ Build-plan order. Headline: **4-8** (real PageSpeed analysis) feeding **9-13**
 **Report experience**
 14. **Mobile and Desktop Reports** - switch device strategy and view that analysis.
 15. **Analysis Session Management** - keep the current report for the session; run another analysis.
+    - 15a. **Report Caching and Re-run** - cache successful analyses on the server for 10 minutes; re-run a fresh one.
+    - 15b. **Run Another Analysis** - header URL form and a recent-analyses list for the browser session.
 
 **Final improvements**
 16. **Loading and Error States** - skeletons, empty states, clear API error feedback.
@@ -69,10 +71,15 @@ Build-plan order. Headline: **4-8** (real PageSpeed analysis) feeding **9-13**
 19. **SEO and Metadata** - titles, descriptions, Open Graph, SEO structure.
 20. **Deployment** - env vars and Vercel deploy.
 
-**Post-MVP (out of MVP scope; would change the usage model above)**
-21. PDF Report Export · 22. Analysis History · 23. Website Monitoring ·
-24. Multiple Website Projects · 25. Shareable Reports · 26. User Authentication ·
-27. Subscription Plans
+**Post-MVP enhancements** (beyond the MVP usage model above; see Open questions)
+21. **PDF Report Export** - export an audit report as a professional PDF.
+22. **Analysis History** - save and revisit previous audit reports.
+23. **Website Monitoring** - scheduled recurring audits and performance over time.
+    - 23a. **Performance Trends** - score and lab-metric trends per site and device from saved history; one-click re-check.
+    - 23b. **Scheduled Monitoring** - recurring server-side audits; needs accounts (26) and a database.
+24. **Multiple Website Projects** - organize audits for multiple websites.
+25. **Shareable Reports** - shareable report links for clients and team members.
+26. **User Authentication** - accounts and private user workspaces.
 
 ## Data model
 
@@ -167,7 +174,8 @@ Each is `Metric | null`: `lcp`, `fcp`, `cls`, `tbt`, `speedIndex`.
 
 Not in the MVP; the MVP is free. Future ideas: free tier with monthly limits,
 Pro plan, saved history, monitoring, PDF export, white-label agency reports,
-client/project management (build-plan 21-27).
+client/project management. Build-plan 21-26 cover export, history, monitoring,
+projects, sharing and accounts; no build-plan item covers the free/Pro tiers.
 
 ## UI/UX
 
@@ -200,19 +208,25 @@ clear error messages.
 
 > Resolve in the plans, then re-run /overview.
 
-- **Results route and API route names** are unspecified (e.g. `/report?url=...`
-  vs. client-only state). This also decides whether a report survives a refresh.
-- **Session storage mechanism** - "browser session" could mean in-memory React
-  state or `sessionStorage`; feature 15 needs a decision.
-- **`/api/health`** is required by section 8 but no build-plan feature owns it;
-  likely feature 4 or 20.
-- **Rate limiting** - "respect PSI usage limits": only handle 429s from Google,
-  or also throttle per visitor? Matters for a public endpoint with a shared key.
-- **Overlap to scope carefully:** loading/error handling appears in 5 and 16;
-  mobile/desktop in 5 and 14; responsive work in 3 and 17; category grouping in
-  10 and 11. Specs should draw clear boundaries.
-- **Order:** feature 3 (shared layout) comes after 1 (landing page) and 2,
-  which may mean reworking the landing page into the layout later.
-- **Overall summary** (sections 3, 7; feature 9) - computation not defined.
-- **Recharts usage** - which charts (score gauges, metric bars) is unspecified.
-- **Accent color** not chosen; `/prototype` can settle it.
+- **Persistence vs. feature 22.** Plan sections 4 and 9 say reports do not persist
+  after the browser session and list permanent report storage as a non-requirement.
+  Feature 22 (Analysis History) saves and revisits past reports. Its spec chose
+  browser-local storage (IndexedDB, last 20, no server or database). Record this
+  post-MVP change in sections 4 and 9.
+- **Post-MVP features vs. the usage model.** 23 (scheduled monitoring), 24
+  (projects), 25 (shareable links) and 26 (accounts) need what section 9 rules out
+  for the MVP: auth, scheduled jobs, server storage or a database. Sections 4, 8
+  and 9 say nothing yet about data, storage, retention or deployment for them.
+- **Monetization vs. build plan.** Section 6 lists free and Pro tiers with
+  analysis limits; feature 27 (Subscription Plans) was removed from the build
+  plan, so no item delivers them.
+- **Recharts.** Section 5 lists Recharts for charts, but no feature uses it and
+  the dependency was removed (finding F-12). Drop it from section 5 or name the
+  charts that need it.
+- **Decided in feature specs, not yet in the plans:** the results route is
+  `/report?url=<url>&strategy=<mobile|desktop>` (survives refresh); the recent list
+  uses `sessionStorage` (15b); `/api/health` exists; the summary is built from the
+  four category ratings (9); `whyItMatters`/`howToFix` are app-authored for
+  curated audits and PSI's description otherwise (13).
+- **Rate limiting** - "respect PSI usage limits": only Google 429s are handled.
+  Per-visitor throttling for the public endpoint with a shared key is undecided.
