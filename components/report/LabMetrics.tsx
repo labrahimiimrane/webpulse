@@ -38,7 +38,7 @@ export function LabMetrics({ metrics, strategy }: { metrics: LabMetricsData; str
           const info = METRIC_INFO[key];
           const metric = metrics[key];
           return (
-            <li key={key} className="last:col-span-2 md:last:col-span-1">
+            <li key={key} className="break-inside-avoid last:col-span-2 md:last:col-span-1">
               <Card className="h-full min-w-0 gap-2 p-4">
                 <p className="text-xs font-medium text-muted-foreground">
                   <abbr title={info.name} className="no-underline">

@@ -20,7 +20,7 @@ export function DetailsTable({ table, label }: { table: DetailsTableModel; label
         role="region"
         aria-label={`${label.replaceAll("`", "")} details`}
         tabIndex={0}
-        className="overflow-x-auto rounded-md border focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        className="overflow-x-auto rounded-md border print:overflow-visible focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
       >
         <table className="w-full border-collapse text-xs">
           <thead className="bg-muted">

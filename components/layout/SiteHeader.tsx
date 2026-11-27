@@ -7,7 +7,7 @@ const NAV_LINK =
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-10 border-b bg-background/80 backdrop-blur-md">
+    <header className="sticky top-0 z-10 border-b bg-background/80 backdrop-blur-md print:hidden">
       <Container className="flex h-15 items-center justify-between gap-4">
         <Link
           href="/"

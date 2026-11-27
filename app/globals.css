@@ -2,8 +2,9 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* Dark mode follows the OS setting; `dark:` utilities and the variables agree. */
-@custom-variant dark (@media (prefers-color-scheme: dark));
+/* Dark mode follows the OS setting on screen only, so printing and "Save as PDF" always
+   use the light theme; `dark:` utilities and the variables agree. */
+@custom-variant dark (@media screen and (prefers-color-scheme: dark));
 
 @theme inline {
   --color-background: var(--background);
@@ -122,7 +123,7 @@
   --skeleton-shine: #f6f6f7;
 }
 
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
 
@@ -174,6 +175,24 @@
     --field-soft: #0d2730;
     --skeleton: #1c1c21;
     --skeleton-shine: #26262c;
+  }
+}
+
+@page {
+  margin: 14mm 12mm;
+}
+
+/* Report "Export PDF": score dials, rating badges and status shapes carry meaning in
+   color, so browsers must not drop backgrounds; headings stay with their content. */
+@media print {
+  body {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
   }
 }
 

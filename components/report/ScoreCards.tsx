@@ -46,7 +46,7 @@ export function ScoreCards({ scores }: { scores: CategoryScores }) {
           const rating = scoreRating(score);
           const label = CATEGORY_LABEL[key];
           return (
-            <li key={key}>
+            <li key={key} className="break-inside-avoid">
               <Card className="h-full items-center gap-3 p-4 text-center sm:p-6">
                 {score === null ? (
                   <div

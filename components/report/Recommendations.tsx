@@ -8,7 +8,7 @@ import {
   TOP_RECOMMENDATIONS,
   type Recommendation,
 } from "@/lib/report/recommendations";
-import { CATEGORY_LABEL, CATEGORY_ORDER, type Rating } from "@/lib/report/scores";
+import { CATEGORY_LABEL, CATEGORY_ORDER, type CategoryKey, type Rating } from "@/lib/report/scores";
 import { InlineMarkdown } from "./InlineMarkdown";
 import { RATING_LABEL } from "./RatingIndicator";
 
@@ -30,7 +30,7 @@ function Block({ label, children }: { label: string; children: React.ReactNode }
 
 function RecommendationCard({ rec }: { rec: Recommendation }) {
   return (
-    <li>
+    <li className="break-inside-avoid">
       <Card className="grid grid-cols-[2.5rem_1fr] gap-x-3 gap-y-0 p-4 sm:gap-x-4 sm:p-5">
         <span
           className={cn("grid size-10 place-items-center rounded-lg font-mono text-sm font-semibold", RANK_TILE[rec.rating])}
@@ -86,6 +86,26 @@ function RecommendationCard({ rec }: { rec: Recommendation }) {
   );
 }
 
+/** Every recommendation by category: the "Show all" list on screen and the whole list in print. */
+function GroupedRecommendations({ grouped }: { grouped: Record<CategoryKey, Recommendation[]> }) {
+  return (
+    <div className="grid gap-6">
+      {CATEGORY_ORDER.filter((key) => grouped[key].length > 0).map((key) => (
+        <div key={key}>
+          <h3 className="mb-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+            {CATEGORY_LABEL[key]} <span className="font-mono font-normal">({grouped[key].length})</span>
+          </h3>
+          <ul className="grid gap-3">
+            {grouped[key].map((rec) => (
+              <RecommendationCard key={rec.auditId} rec={rec} />
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function Recommendations({ recommendations, hasAudits }: { recommendations: Recommendation[]; hasAudits: boolean }) {
   const top = topRecommendations(recommendations);
   const grouped = groupRecommendationsByCategory(recommendations);
@@ -109,35 +129,30 @@ export function Recommendations({ recommendations, hasAudits }: { recommendation
         <Card className="bg-good-soft p-4 text-sm text-good ring-0">Nothing to fix. Every measured audit passed.</Card>
       ) : (
         <>
-          <h3 className="sr-only">Top recommendations</h3>
-          <ol className="grid gap-3">
-            {top.map((rec) => (
-              <RecommendationCard key={rec.auditId} rec={rec} />
-            ))}
-          </ol>
+          <div className="print:hidden">
+            <h3 className="sr-only">Top recommendations</h3>
+            <ol className="grid gap-3">
+              {top.map((rec) => (
+                <RecommendationCard key={rec.auditId} rec={rec} />
+              ))}
+            </ol>
 
-          {recommendations.length > TOP_RECOMMENDATIONS && (
-            <details className="group mt-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3 text-sm text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none [&::-webkit-details-marker]:hidden">
-                Show all {recommendations.length} recommendations
-                <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
-              </summary>
-              <div className="mt-4 grid gap-6">
-                {CATEGORY_ORDER.filter((key) => grouped[key].length > 0).map((key) => (
-                  <div key={key}>
-                    <h3 className="mb-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                      {CATEGORY_LABEL[key]} <span className="font-mono font-normal">({grouped[key].length})</span>
-                    </h3>
-                    <ul className="grid gap-3">
-                      {grouped[key].map((rec) => (
-                        <RecommendationCard key={rec.auditId} rec={rec} />
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            </details>
-          )}
+            {recommendations.length > TOP_RECOMMENDATIONS && (
+              <details className="group mt-4">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3 text-sm text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+                  Show all {recommendations.length} recommendations
+                  <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+                </summary>
+                <div className="mt-4">
+                  <GroupedRecommendations grouped={grouped} />
+                </div>
+              </details>
+            )}
+          </div>
+          {/* The PDF lists every recommendation; a closed <details> would hide all but the top 5. */}
+          <div className="hidden print:block">
+            <GroupedRecommendations grouped={grouped} />
+          </div>
         </>
       )}
     </section>
