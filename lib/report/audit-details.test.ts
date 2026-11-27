@@ -125,3 +125,49 @@ describe("parseDetailsTable - limits and unsupported shapes", () => {
     expect(parseDetailsTable(details)).toBeNull();
   });
 });
+
+describe("parseDetailsTable - repeated heading keys", () => {
+  it("keeps the first heading per key and keeps cells aligned", () => {
+    const table = parseDetailsTable({
+      type: "table",
+      headings: [
+        { key: "a", label: "First" },
+        { key: "b", label: "B" },
+        { key: "a", label: "Second" },
+      ],
+      items: [{ a: "x", b: "y" }],
+    });
+    expect(table?.columns).toEqual([
+      { key: "a", label: "First" },
+      { key: "b", label: "B" },
+    ]);
+    expect(table?.rows).toEqual([
+      [
+        { kind: "text", display: "x" },
+        { kind: "text", display: "y" },
+      ],
+    ]);
+  });
+
+  it("returns unique column keys", () => {
+    const table = parseDetailsTable({
+      type: "table",
+      headings: [{ key: "a" }, { key: "a" }, { key: "b" }, { key: "b" }, { key: "a" }],
+      items: [{ a: "1", b: "2" }],
+    });
+    const keys = table?.columns.map((c) => c.key) ?? [];
+    expect(keys).toEqual(["a", "b"]);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it("still returns a one-column table when repeats sit next to an empty key", () => {
+    const table = parseDetailsTable({
+      type: "table",
+      headings: [{ key: "" }, { key: "a" }, { key: "a" }],
+      items: [{ a: "x" }],
+    });
+    expect(table).not.toBeNull();
+    expect(table?.columns.map((c) => c.key)).toEqual(["a"]);
+    expect(table?.rows[0]).toHaveLength(1);
+  });
+});

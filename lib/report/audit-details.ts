@@ -84,9 +84,14 @@ export function parseDetailsTable(details: unknown): DetailsTable | null {
   const parsed = detailsSchema.safeParse(details);
   if (!parsed.success) return null;
 
-  const headings = parsed.data.headings.filter(
-    (h): h is typeof h & { key: string } => typeof h.key === "string" && h.key !== "",
-  );
+  // First heading per key wins: a repeated key would only duplicate a column and
+  // collide as a React key in DetailsTable.
+  const seenKeys = new Set<string>();
+  const headings = parsed.data.headings.filter((h): h is typeof h & { key: string } => {
+    if (typeof h.key !== "string" || h.key === "" || seenKeys.has(h.key)) return false;
+    seenKeys.add(h.key);
+    return true;
+  });
   if (headings.length === 0 || parsed.data.items.length === 0) return null;
 
   const columns = headings.map((h) => ({ key: h.key, label: labelOf(h, h.key) }));

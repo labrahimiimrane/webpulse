@@ -7,13 +7,13 @@
 > finding is `open` or `fixed`, then archives resolved findings with the work
 > and resets this file.
 
-### F-05 [P3] open - Duplicate heading keys produce duplicate React keys in the details table
+### F-05 [P3] fixed - Duplicate heading keys produce duplicate React keys in the details table
 
 **File:** components/report/DetailsTable.tsx:22
 **Found:** 2026-11-26 by /audit independent (scope: current; lens: quality)
 **Why it matters:** `parseDetailsTable` keeps every heading with a string key, including repeated keys (probe: headings `[{key:"a"},{key:"a"}]` give two columns `a`). `DetailsTable` uses `column.key` as the React key for `<th>` (line 22) and `<td>` (line 38). Malformed or unusual PSI details therefore trigger React duplicate-key errors, and children can be dropped or mismatched on reconciliation. The row still renders on the server, so the impact is low.
 **Suggested fix:** Use the column index as the key for `<th>`/`<td>` (the column order is fixed per render), or drop repeated keys in `parseDetailsTable` (`lib/report/audit-details.ts:87`). Add a test for repeated keys. No current requirement is lost.
-**Resolution:**
+**Resolution:** fixed 2026-11-27 by fix `drop-duplicate-detail-table-columns`. `parseDetailsTable` now keeps only the first heading per key (first label and type win, order preserved), so column keys are unique and `DetailsTable`'s `column.key` React keys can no longer collide. Added 3 tests in `lib/report/audit-details.test.ts`: first-wins with aligned cells, unique keys, and repeats next to an empty key. They fail against the previous parser. Awaiting `/audit` to close.
 
 ### F-06 [P3] open - Priority-key precedence is not pinned by tests
 
