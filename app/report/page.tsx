@@ -1,25 +1,15 @@
 import { Suspense } from "react";
 import { Container } from "@/components/layout/Container";
 import { AnalysisLoading } from "@/components/report/AnalysisLoading";
-import { AuditResults } from "@/components/report/AuditResults";
 import { DeviceSwitch } from "@/components/report/DeviceSwitch";
 import { ErrorCard } from "@/components/report/ErrorCard";
-import { FieldData } from "@/components/report/FieldData";
-import { LabMetrics } from "@/components/report/LabMetrics";
-import { Recommendations } from "@/components/report/Recommendations";
 import { DeviceLabel } from "@/components/report/DeviceLabel";
 import { RecordAnalysis } from "@/components/report/RecordAnalysis";
-import { BackHome, ReportHeader } from "@/components/report/ReportHeader";
+import { BackHome } from "@/components/report/ReportHeader";
+import { ReportView } from "@/components/report/ReportView";
 import { RetryButton } from "@/components/report/RetryButton";
-import { ScoreCards, SummaryBanner } from "@/components/report/ScoreCards";
 import { getPageSpeedReport } from "@/lib/pagespeed/cached";
 import { getErrorCopy } from "@/lib/pagespeed/error-copy";
-import { extractAudits } from "@/lib/report/audits";
-import { extractFieldData } from "@/lib/report/field";
-import { extractLabMetrics } from "@/lib/report/metrics";
-import { buildRecommendations } from "@/lib/report/recommendations";
-import { extractCategoryScores } from "@/lib/report/scores";
-import { summarizeScores } from "@/lib/report/summary";
 import { parseStrategy, parseWebsiteUrl } from "@/lib/website-url";
 
 // PSI can take up to the client's 60 s timeout; leave headroom for rendering.
@@ -61,35 +51,17 @@ async function ReportResult({ searchParams }: { searchParams: SearchParams }) {
     );
   }
 
-  const lighthouse = result.data.lighthouseResult;
-  const finalUrl = lighthouse.finalDisplayedUrl ?? lighthouse.finalUrl ?? lighthouse.requestedUrl;
-  const scores = extractCategoryScores(result.data);
-  const audits = extractAudits(result.data);
-  const hasAudits = audits.opportunities.length + audits.failed.length + audits.passed.length > 0;
-
   return (
     <>
-      <RecordAnalysis url={parsed.url} strategy={strategy} analyzedAt={lighthouse.fetchTime} />
-      <ReportHeader
-        finalUrl={finalUrl}
-        requestedUrl={parsed.url}
-        fetchTime={lighthouse.fetchTime}
-        lighthouseVersion={lighthouse.lighthouseVersion}
-        strategy={strategy}
-      />
-      <SummaryBanner summary={summarizeScores(scores)} />
-      <ScoreCards scores={scores} />
-      <LabMetrics metrics={extractLabMetrics(result.data)} strategy={strategy} />
-      <FieldData data={extractFieldData(result.data)} />
-      <AuditResults results={audits} />
-      <Recommendations recommendations={buildRecommendations(audits)} hasAudits={hasAudits} />
+      <RecordAnalysis url={parsed.url} strategy={strategy} analyzedAt={result.data.lighthouseResult.fetchTime} />
+      <ReportView data={result.data} url={parsed.url} strategy={strategy} />
     </>
   );
 }
 
 export default function ReportPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <Container className="py-12">
+    <Container className="py-8 sm:py-12">
       <Suspense fallback={<AnalysisLoading />}>
         <ReportResult searchParams={searchParams} />
       </Suspense>

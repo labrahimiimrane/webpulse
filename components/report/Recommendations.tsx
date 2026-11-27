@@ -31,7 +31,7 @@ function Block({ label, children }: { label: string; children: React.ReactNode }
 function RecommendationCard({ rec }: { rec: Recommendation }) {
   return (
     <li>
-      <Card className="grid grid-cols-[2.5rem_1fr] gap-x-4 gap-y-0 p-5">
+      <Card className="grid grid-cols-[2.5rem_1fr] gap-x-3 gap-y-0 p-4 sm:gap-x-4 sm:p-5">
         <span
           className={cn("grid size-10 place-items-center rounded-lg font-mono text-sm font-semibold", RANK_TILE[rec.rating])}
           aria-hidden="true"

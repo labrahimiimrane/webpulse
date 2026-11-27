@@ -45,10 +45,10 @@ export function AnalysisLoading() {
         <Bone className="mb-5 h-14 rounded-xl" />
 
         {/* Score cards */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
-            <Card key={i} className="items-center gap-3 p-6">
-              <Bone className="size-28 rounded-full" />
+            <Card key={i} className="items-center gap-3 p-4 sm:p-6">
+              <Bone className="size-20 rounded-full sm:size-28" />
               <Bone className="h-3.5 w-24" />
               <Bone className="h-5 w-18 rounded-full" />
             </Card>
@@ -57,9 +57,9 @@ export function AnalysisLoading() {
 
         {/* Lab metrics */}
         <p className="mt-8 mb-4 text-lg font-semibold tracking-tight text-muted-foreground">Performance metrics</p>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
           {[0, 1, 2, 3, 4].map((i) => (
-            <Card key={i} className="gap-2 p-4">
+            <Card key={i} className="gap-2 p-4 last:col-span-2 md:last:col-span-1">
               <Bone className="h-2.5 w-10" />
               <Bone className="h-6.5 w-18" />
               <Bone className="h-1 w-full" />

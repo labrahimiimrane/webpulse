@@ -58,7 +58,7 @@ export function ReportHeader({ finalUrl, requestedUrl, fetchTime, lighthouseVers
           <RecentAnalyses currentUrl={requestedUrl} strategy={strategy} />
         </div>
       </div>
-      <div className="flex flex-wrap items-start gap-3">
+      <div className="flex w-full flex-wrap items-start gap-3 sm:w-auto">
         <DeviceSwitch url={requestedUrl} strategy={strategy} />
         <AnalyzeAnotherForm strategy={strategy} />
       </div>

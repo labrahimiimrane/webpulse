@@ -40,17 +40,17 @@ export function SummaryBanner({ summary }: { summary: ReportSummary }) {
 export function ScoreCards({ scores }: { scores: CategoryScores }) {
   return (
     <section aria-label="Category scores">
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {CATEGORY_ORDER.map((key) => {
           const score = scores[key];
           const rating = scoreRating(score);
           const label = CATEGORY_LABEL[key];
           return (
             <li key={key}>
-              <Card className="h-full items-center gap-3 p-6 text-center">
+              <Card className="h-full items-center gap-3 p-4 text-center sm:p-6">
                 {score === null ? (
                   <div
-                    className="grid size-28 place-items-center rounded-full border-2 border-dashed border-na bg-na-soft font-mono text-3xl text-na"
+                    className="grid size-20 place-items-center rounded-full border-2 border-dashed border-na bg-na-soft font-mono text-2xl text-na sm:size-28 sm:text-3xl"
                     aria-hidden="true"
                   >
                     —
@@ -58,13 +58,13 @@ export function ScoreCards({ scores }: { scores: CategoryScores }) {
                 ) : (
                   <div
                     className={cn(
-                      "grid size-28 place-items-center rounded-full bg-[conic-gradient(var(--c)_var(--p),var(--color-track)_0)]",
+                      "grid size-20 place-items-center rounded-full sm:size-28 bg-[conic-gradient(var(--c)_var(--p),var(--color-track)_0)]",
                       DIAL_COLOR[rating],
                     )}
                     style={fillVar(score)}
                     aria-hidden="true"
                   >
-                    <span className="grid size-24 place-items-center rounded-full bg-card font-mono text-3xl font-semibold tracking-tight text-(--c)">
+                    <span className="grid size-16 place-items-center rounded-full bg-card font-mono text-2xl font-semibold tracking-tight text-(--c) sm:size-24 sm:text-3xl">
                       {score}
                     </span>
                   </div>

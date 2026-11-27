@@ -13,7 +13,7 @@ export default function ReportError({ retry }: { error: unknown; retry: () => vo
   const [isPending, startTransition] = useTransition();
 
   return (
-    <Container className="py-12">
+    <Container className="py-8 sm:py-12">
       <ErrorCard
         kind="unexpected"
         title="Something went wrong"

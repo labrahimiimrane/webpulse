@@ -1,0 +1,560 @@
+{
+  "_comment": "Hand-written preview fixture shaped like a PSI v5 response for /report/preview. Not real analysis data; example.com domains only.",
+  "id": "https://example.com/",
+  "analysisUTCTimestamp": "2026-11-27T09:15:00.000Z",
+  "loadingExperience": {
+    "id": "https://example.com/",
+    "origin_fallback": true,
+    "overall_category": "AVERAGE",
+    "metrics": {
+      "LARGEST_CONTENTFUL_PAINT_MS": {
+        "percentile": 3100,
+        "category": "AVERAGE",
+        "distributions": [
+          {
+            "min": 0,
+            "proportion": 0.61
+          },
+          {
+            "min": 1,
+            "proportion": 0.27
+          },
+          {
+            "min": 2,
+            "proportion": 0.12
+          }
+        ]
+      },
+      "INTERACTION_TO_NEXT_PAINT": {
+        "percentile": 180,
+        "category": "FAST",
+        "distributions": [
+          {
+            "min": 0,
+            "proportion": 0.82
+          },
+          {
+            "min": 1,
+            "proportion": 0.13
+          },
+          {
+            "min": 2,
+            "proportion": 0.05
+          }
+        ]
+      },
+      "CUMULATIVE_LAYOUT_SHIFT_SCORE": {
+        "percentile": 4,
+        "category": "FAST",
+        "distributions": [
+          {
+            "min": 0,
+            "proportion": 0.9
+          },
+          {
+            "min": 1,
+            "proportion": 0.07
+          },
+          {
+            "min": 2,
+            "proportion": 0.03
+          }
+        ]
+      },
+      "FIRST_CONTENTFUL_PAINT_MS": {
+        "percentile": 1900,
+        "category": "AVERAGE",
+        "distributions": [
+          {
+            "min": 0,
+            "proportion": 0.7
+          },
+          {
+            "min": 1,
+            "proportion": 0.21
+          },
+          {
+            "min": 2,
+            "proportion": 0.09
+          }
+        ]
+      },
+      "EXPERIMENTAL_TIME_TO_FIRST_BYTE": {
+        "percentile": 1350,
+        "category": "SLOW",
+        "distributions": [
+          {
+            "min": 0,
+            "proportion": 0.45
+          },
+          {
+            "min": 1,
+            "proportion": 0.3
+          },
+          {
+            "min": 2,
+            "proportion": 0.25
+          }
+        ]
+      }
+    }
+  },
+  "lighthouseResult": {
+    "requestedUrl": "https://example.com/",
+    "finalUrl": "https://example.com/",
+    "finalDisplayedUrl": "https://example.com/",
+    "mainDocumentUrl": "https://example.com/",
+    "lighthouseVersion": "13.0.0",
+    "fetchTime": "2026-11-27T09:14:32.000Z",
+    "categories": {
+      "performance": {
+        "id": "performance",
+        "title": "Performance",
+        "score": 0.42,
+        "auditRefs": [
+          {
+            "id": "first-contentful-paint",
+            "group": "metrics"
+          },
+          {
+            "id": "largest-contentful-paint",
+            "group": "metrics"
+          },
+          {
+            "id": "total-blocking-time",
+            "group": "metrics"
+          },
+          {
+            "id": "cumulative-layout-shift",
+            "group": "metrics"
+          },
+          {
+            "id": "speed-index",
+            "group": "metrics"
+          },
+          {
+            "id": "unused-javascript"
+          },
+          {
+            "id": "render-blocking-resources"
+          },
+          {
+            "id": "uses-responsive-images"
+          },
+          {
+            "id": "mainthread-work-breakdown"
+          }
+        ]
+      },
+      "accessibility": {
+        "id": "accessibility",
+        "title": "Accessibility",
+        "score": 0.81,
+        "auditRefs": [
+          {
+            "id": "color-contrast"
+          },
+          {
+            "id": "image-alt"
+          },
+          {
+            "id": "button-name"
+          },
+          {
+            "id": "html-has-lang"
+          }
+        ]
+      },
+      "best-practices": {
+        "id": "best-practices",
+        "title": "Best Practices",
+        "score": 0.96,
+        "auditRefs": [
+          {
+            "id": "errors-in-console"
+          },
+          {
+            "id": "is-on-https"
+          }
+        ]
+      },
+      "seo": {
+        "id": "seo",
+        "title": "SEO",
+        "score": 0.92,
+        "auditRefs": [
+          {
+            "id": "meta-description"
+          },
+          {
+            "id": "document-title"
+          },
+          {
+            "id": "crawlable-anchors"
+          }
+        ]
+      }
+    },
+    "audits": {
+      "first-contentful-paint": {
+        "id": "first-contentful-paint",
+        "title": "First Contentful Paint",
+        "description": "First Contentful Paint marks the time at which the first text or image is painted. [Learn more](https://developer.chrome.com/docs/lighthouse/).",
+        "score": 0.62,
+        "scoreDisplayMode": "numeric",
+        "displayValue": "2.4 s",
+        "numericValue": 2410
+      },
+      "largest-contentful-paint": {
+        "id": "largest-contentful-paint",
+        "title": "Largest Contentful Paint",
+        "description": "Largest Contentful Paint marks the time at which the largest text or image is painted. [Learn more](https://developer.chrome.com/docs/lighthouse/).",
+        "score": 0.18,
+        "scoreDisplayMode": "numeric",
+        "displayValue": "5.8 s",
+        "numericValue": 5820
+      },
+      "total-blocking-time": {
+        "id": "total-blocking-time",
+        "title": "Total Blocking Time",
+        "description": "Sum of all time periods between FCP and Time to Interactive, when task length exceeded 50ms. [Learn more](https://developer.chrome.com/docs/lighthouse/).",
+        "score": 0.71,
+        "scoreDisplayMode": "numeric",
+        "displayValue": "290 ms",
+        "numericValue": 290
+      },
+      "cumulative-layout-shift": {
+        "id": "cumulative-layout-shift",
+        "title": "Cumulative Layout Shift",
+        "description": "Cumulative Layout Shift measures the movement of visible elements within the viewport. [Learn more](https://developer.chrome.com/docs/lighthouse/).",
+        "score": 0.98,
+        "scoreDisplayMode": "numeric",
+        "displayValue": "0.042",
+        "numericValue": 0.042
+      },
+      "speed-index": {
+        "id": "speed-index",
+        "title": "Speed Index",
+        "description": "Speed Index shows how quickly the contents of a page are visibly populated. [Learn more](https://developer.chrome.com/docs/lighthouse/).",
+        "score": 0.55,
+        "scoreDisplayMode": "numeric",
+        "displayValue": "4.6 s",
+        "numericValue": 4630
+      },
+      "unused-javascript": {
+        "id": "unused-javascript",
+        "title": "Reduce unused JavaScript",
+        "description": "Reduce unused JavaScript and defer loading scripts until they are required to decrease bytes consumed by network activity. [Learn how to reduce unused JavaScript](https://developer.chrome.com/docs/lighthouse/performance/unused-javascript/).",
+        "score": 0.21,
+        "scoreDisplayMode": "metricSavings",
+        "displayValue": "Est savings of 412 KiB",
+        "details": {
+          "type": "opportunity",
+          "overallSavingsMs": 1350,
+          "headings": [
+            {
+              "key": "url",
+              "valueType": "url",
+              "label": "URL"
+            },
+            {
+              "key": "totalBytes",
+              "valueType": "bytes",
+              "label": "Transfer Size"
+            },
+            {
+              "key": "wastedBytes",
+              "valueType": "bytes",
+              "label": "Est Savings"
+            }
+          ],
+          "items": [
+            {
+              "url": "https://cdn.example.com/assets/js/vendor.bundle.min.js?v=2026.11.27-build.4821&locale=en-US&experiment=checkout-redesign-variant-b",
+              "totalBytes": 180000,
+              "wastedBytes": 90000
+            },
+            {
+              "url": "https://cdn.example.com/assets/js/framework.bundle.min.js?v=2026.11.27-build.4821&locale=en-US&experiment=checkout-redesign-variant-b",
+              "totalBytes": 171000,
+              "wastedBytes": 85000
+            },
+            {
+              "url": "https://cdn.example.com/assets/js/analytics.bundle.min.js?v=2026.11.27-build.4821&locale=en-US&experiment=checkout-redesign-variant-b",
+              "totalBytes": 162000,
+              "wastedBytes": 80000
+            },
+            {
+              "url": "https://cdn.example.com/assets/js/carousel.bundle.min.js?v=2026.11.27-build.4821&locale=en-US&experiment=checkout-redesign-variant-b",
+              "totalBytes": 153000,
+              "wastedBytes": 75000
+            },
+            {
+              "url": "https://cdn.example.com/assets/js/checkout.bundle.min.js?v=2026.11.27-build.4821&locale=en-US&experiment=checkout-redesign-variant-b",
+              "totalBytes": 144000,
+              "wastedBytes": 70000
+            },
+            {
+              "url": "https://cdn.example.com/assets/js/chat-widget.bundle.min.js?v=2026.11.27-build.4821&locale=en-US&experiment=checkout-redesign-variant-b",
+              "totalBytes": 135000,
+              "wastedBytes": 65000
+            },
+            {
+              "url": "https://cdn.example.com/assets/js/consent-manager.bundle.min.js?v=2026.11.27-build.4821&locale=en-US&experiment=checkout-redesign-variant-b",
+              "totalBytes": 126000,
+              "wastedBytes": 60000
+            },
+            {
+              "url": "https://cdn.example.com/assets/js/search.bundle.min.js?v=2026.11.27-build.4821&locale=en-US&experiment=checkout-redesign-variant-b",
+              "totalBytes": 117000,
+              "wastedBytes": 55000
+            },
+            {
+              "url": "https://cdn.example.com/assets/js/recommendations.bundle.min.js?v=2026.11.27-build.4821&locale=en-US&experiment=checkout-redesign-variant-b",
+              "totalBytes": 108000,
+              "wastedBytes": 50000
+            },
+            {
+              "url": "https://cdn.example.com/assets/js/video-player.bundle.min.js?v=2026.11.27-build.4821&locale=en-US&experiment=checkout-redesign-variant-b",
+              "totalBytes": 99000,
+              "wastedBytes": 45000
+            },
+            {
+              "url": "https://cdn.example.com/assets/js/maps.bundle.min.js?v=2026.11.27-build.4821&locale=en-US&experiment=checkout-redesign-variant-b",
+              "totalBytes": 90000,
+              "wastedBytes": 40000
+            },
+            {
+              "url": "https://cdn.example.com/assets/js/reviews.bundle.min.js?v=2026.11.27-build.4821&locale=en-US&experiment=checkout-redesign-variant-b",
+              "totalBytes": 81000,
+              "wastedBytes": 35000
+            },
+            {
+              "url": "https://cdn.example.com/assets/js/newsletter.bundle.min.js?v=2026.11.27-build.4821&locale=en-US&experiment=checkout-redesign-variant-b",
+              "totalBytes": 72000,
+              "wastedBytes": 30000
+            },
+            {
+              "url": "https://cdn.example.com/assets/js/icons.bundle.min.js?v=2026.11.27-build.4821&locale=en-US&experiment=checkout-redesign-variant-b",
+              "totalBytes": 63000,
+              "wastedBytes": 25000
+            }
+          ]
+        }
+      },
+      "render-blocking-resources": {
+        "id": "render-blocking-resources",
+        "title": "Eliminate render-blocking resources",
+        "description": "Resources are blocking the first paint of your page. Consider delivering critical JS/CSS inline and deferring all non-critical JS/styles. [Learn more](https://developer.chrome.com/docs/lighthouse/).",
+        "score": 0.38,
+        "scoreDisplayMode": "metricSavings",
+        "displayValue": "Est savings of 780 ms",
+        "details": {
+          "type": "opportunity",
+          "overallSavingsMs": 780,
+          "headings": [
+            {
+              "key": "url",
+              "valueType": "url",
+              "label": "URL"
+            },
+            {
+              "key": "totalBytes",
+              "valueType": "bytes",
+              "label": "Transfer Size"
+            },
+            {
+              "key": "wastedMs",
+              "valueType": "timespanMs",
+              "label": "Duration"
+            }
+          ],
+          "items": [
+            {
+              "url": "https://example.com/static/css/main.css",
+              "totalBytes": 48200,
+              "wastedMs": 460
+            },
+            {
+              "url": "https://cdn.example.com/fonts/inter.css",
+              "totalBytes": 3100,
+              "wastedMs": 320
+            }
+          ]
+        }
+      },
+      "uses-responsive-images": {
+        "id": "uses-responsive-images",
+        "title": "Properly size images",
+        "description": "Serve images that are appropriately-sized to save cellular data and improve load time. [Learn more](https://developer.chrome.com/docs/lighthouse/).",
+        "score": 0.45,
+        "scoreDisplayMode": "metricSavings",
+        "displayValue": "Est savings of 236 KiB",
+        "details": {
+          "type": "opportunity",
+          "overallSavingsMs": 520,
+          "headings": [
+            {
+              "key": "url",
+              "valueType": "url",
+              "label": "URL"
+            },
+            {
+              "key": "totalBytes",
+              "valueType": "bytes",
+              "label": "Resource Size"
+            },
+            {
+              "key": "wastedBytes",
+              "valueType": "bytes",
+              "label": "Est Savings"
+            }
+          ],
+          "items": [
+            {
+              "url": "https://example.com/images/hero-2400w.jpg",
+              "totalBytes": 312000,
+              "wastedBytes": 201000
+            },
+            {
+              "url": "https://example.com/images/team.png",
+              "totalBytes": 61000,
+              "wastedBytes": 40000
+            }
+          ]
+        }
+      },
+      "mainthread-work-breakdown": {
+        "id": "mainthread-work-breakdown",
+        "title": "Minimize main-thread work",
+        "description": "Consider reducing the time spent parsing, compiling and executing JS. [Learn more](https://developer.chrome.com/docs/lighthouse/).",
+        "score": 0.3,
+        "scoreDisplayMode": "metricSavings",
+        "displayValue": "3.1 s",
+        "numericValue": 3100,
+        "details": {
+          "type": "table",
+          "headings": [
+            {
+              "key": "groupLabel",
+              "valueType": "text",
+              "label": "Category"
+            },
+            {
+              "key": "duration",
+              "valueType": "ms",
+              "label": "Time Spent"
+            }
+          ],
+          "items": [
+            {
+              "groupLabel": "Script Evaluation",
+              "duration": 1640
+            },
+            {
+              "groupLabel": "Style & Layout",
+              "duration": 720
+            },
+            {
+              "groupLabel": "Rendering",
+              "duration": 410
+            },
+            {
+              "groupLabel": "Other",
+              "duration": 330
+            }
+          ]
+        }
+      },
+      "color-contrast": {
+        "id": "color-contrast",
+        "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+        "description": "Low-contrast text is difficult or impossible for many users to read. [Learn more](https://developer.chrome.com/docs/lighthouse/).",
+        "score": 0,
+        "scoreDisplayMode": "binary",
+        "details": {
+          "type": "table",
+          "headings": [
+            {
+              "key": "node",
+              "valueType": "node",
+              "label": "Failing Elements"
+            }
+          ],
+          "items": [
+            {
+              "node": {
+                "type": "node",
+                "nodeLabel": "Subscribe to our newsletter",
+                "snippet": "<p class=\"footer-note\">"
+              }
+            },
+            {
+              "node": {
+                "type": "node",
+                "nodeLabel": "Terms",
+                "snippet": "<a href=\"/terms\">"
+              }
+            }
+          ]
+        }
+      },
+      "image-alt": {
+        "id": "image-alt",
+        "title": "Image elements do not have `[alt]` attributes",
+        "description": "Informative elements should aim for short, descriptive alternate text. [Learn more](https://developer.chrome.com/docs/lighthouse/).",
+        "score": 0,
+        "scoreDisplayMode": "binary"
+      },
+      "button-name": {
+        "id": "button-name",
+        "title": "Buttons have an accessible name",
+        "description": "When a button doesn't have an accessible name, screen readers announce it as \"button\". [Learn more](https://developer.chrome.com/docs/lighthouse/).",
+        "score": 1,
+        "scoreDisplayMode": "binary"
+      },
+      "html-has-lang": {
+        "id": "html-has-lang",
+        "title": "`<html>` element has a `[lang]` attribute",
+        "description": "If a page doesn't specify a `lang` attribute, a screen reader assumes the default language. [Learn more](https://developer.chrome.com/docs/lighthouse/).",
+        "score": 1,
+        "scoreDisplayMode": "binary"
+      },
+      "errors-in-console": {
+        "id": "errors-in-console",
+        "title": "Browser errors were logged to the console",
+        "description": "Errors logged to the console indicate unresolved problems. [Learn more](https://developer.chrome.com/docs/lighthouse/).",
+        "score": 0,
+        "scoreDisplayMode": "binary"
+      },
+      "is-on-https": {
+        "id": "is-on-https",
+        "title": "Uses HTTPS",
+        "description": "All sites should be protected with HTTPS. [Learn more](https://developer.chrome.com/docs/lighthouse/).",
+        "score": 1,
+        "scoreDisplayMode": "binary"
+      },
+      "meta-description": {
+        "id": "meta-description",
+        "title": "Document does not have a meta description",
+        "description": "Meta descriptions may be included in search results to concisely summarize page content. [Learn more](https://developer.chrome.com/docs/lighthouse/).",
+        "score": 0,
+        "scoreDisplayMode": "binary"
+      },
+      "document-title": {
+        "id": "document-title",
+        "title": "Document has a `<title>` element",
+        "description": "The title gives screen reader users an overview of the page. [Learn more](https://developer.chrome.com/docs/lighthouse/).",
+        "score": 1,
+        "scoreDisplayMode": "binary"
+      },
+      "crawlable-anchors": {
+        "id": "crawlable-anchors",
+        "title": "Links are crawlable",
+        "description": "Search engines may use `href` attributes on links to crawl websites. [Learn more](https://developer.chrome.com/docs/lighthouse/).",
+        "score": 1,
+        "scoreDisplayMode": "binary"
+      }
+    }
+  }
+}
