@@ -53,4 +53,20 @@
 **Found:** 2026-11-28 by /audit independent (scope: current; lens: quality)
 **Why it matters:** The verification record says a signed-out `/account` lands on `/sign-in?redirect_url=` followed by U+2026 and `/account`. `blueprint/context/coding-standards.md:177-180` (Writing) covers specs and says to avoid the ellipsis character, and the spec's own Notes for the AI repeat it. It's the same cosmetic drift as F-16, in the doc `/complete` archives.
 **Suggested fix:** Replace the character with three periods, or write the example in full (for example `/sign-in?redirect_url=<encoded /account URL>`), through the normal spec-revision path. That changes the spec hash, so it needs a new review request. No current requirement is lost.
+**Resolution:** Re-examined 2026-11-28 by /audit independent (scope: current): the 26a spec is now archived at `blueprint/history/features/26a-accounts-and-sign-in.md`, which still has the character at line 162. The live `current-feature.md` is now the custom-forms fix spec, whose line 162 no longer holds that record. Archives are history and are not rewritten, so the spec-revision fix no longer applies to this entry; the user can accept it or mark it resolved. The same drift in the new spec is tracked as F-19. Remains open.
+
+### F-18 [P3] open - Sign-in and sign-up forms duplicate their request-state helpers
+
+**File:** components/auth/SignUpForm.tsx:51
+**Found:** 2026-11-28 by /audit independent (scope: current; lens: quality)
+**Why it matters:** `fail`, `attempt` and `guarded` (plus the `lastError`, `notice`, `pending` and `failures` state and the `busy` derivation) are copied line for line between `components/auth/SignInForm.tsx:50-89` and `components/auth/SignUpForm.tsx:42-79`, and the `UNEXPECTED` message and `Result` type are duplicated too. `components/auth/form-parts.tsx` already exists as the shared home for these forms, and `coding-standards.md` (React) asks to extract reusable logic into custom hooks. A later fix to the double-submit or error-focus behavior would need to be made twice.
+**Suggested fix:** Move the shared state and the three helpers into one hook in `form-parts.tsx` (for example `useAuthRequest(fetchStatus)` returning `{ busy, lastError, notice, failures, attempt, guarded, fail, reset }`) and call it from both forms. No current requirement is lost.
+**Resolution:**
+
+### F-19 [P3] open - Active spec uses the ellipsis character
+
+**File:** blueprint/context/current-feature.md:80
+**Found:** 2026-11-28 by /audit independent (scope: current; lens: quality)
+**Why it matters:** The Safe return URL section says "Reject `//` followed by U+2026". `blueprint/context/coding-standards.md:175-180` (Writing) covers specs and says to avoid the ellipsis character. It is cosmetic drift in the doc `/complete` archives.
+**Suggested fix:** Replace the character with three periods or write `//host`, through the normal spec-revision path. That changes the spec hash, so it needs a new review request. No current requirement is lost.
 **Resolution:**
