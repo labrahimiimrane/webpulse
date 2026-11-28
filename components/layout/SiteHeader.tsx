@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Activity } from "lucide-react";
 import { Container } from "@/components/layout/Container";
+import { AuthControls } from "./AuthControls";
 
 const NAV_LINK =
   "rounded-sm transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none";
@@ -28,6 +29,7 @@ export function SiteHeader() {
           <Link href="/history" className={NAV_LINK}>
             History
           </Link>
+          <AuthControls />
         </nav>
       </Container>
     </header>

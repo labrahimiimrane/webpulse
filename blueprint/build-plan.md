@@ -63,3 +63,5 @@ Start with your first real slice of functionality.
 - [ ] 24. **Multiple Website Projects** - Organize and manage audits for multiple websites.
 - [ ] 25. **Shareable Reports** - Generate shareable report links for clients and team members.
 - [ ] 26. **User Authentication** - Introduce accounts and private user workspaces.
+  - [x] 26a. **Accounts and Sign-in** - Optional sign up, sign in and sign out with Clerk, an account menu, and a protected account page; anonymous use stays fully supported.
+  - [ ] 26b. **Private Workspace** - Save analyses to the signed-in account in Postgres (Prisma) and show them in History.

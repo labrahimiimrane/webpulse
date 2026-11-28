@@ -33,6 +33,8 @@ npm run dev                  # http://localhost:3000
 | Variable | Required | Notes |
 | --- | --- | --- |
 | `PAGESPEED_API_KEY` | Yes | Server-only. Never sent to the browser or written to logs. |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Yes (build) | Clerk publishable key. Public by design. |
+| `CLERK_SECRET_KEY` | Yes (build) | Clerk secret key. Server-only. |
 
 The quickest way to create the key is the **Get a Key** button on
 [Google's PageSpeed Insights get-started page](https://developers.google.com/speed/docs/insights/v5/get-started):
@@ -49,12 +51,20 @@ instead:
    from its server, so referrer and IP restrictions block it.
 4. Put it in `.env.local` as `PAGESPEED_API_KEY=AIza...` (no quotes).
 
+**Accounts (Clerk).** Accounts are optional: every analysis feature works
+signed out, and only `/account` needs a session. Create an application in the
+[Clerk Dashboard](https://dashboard.clerk.com/), then copy its publishable and
+secret keys from **API keys** into `.env.local`. The build fails without them.
+
 ## Deploy to Vercel
 
 1. Import the repository in Vercel. The Next.js preset works as is: build
    command `npm run build`, default output.
-2. Under **Settings → Environment Variables**, add `PAGESPEED_API_KEY` for
-   **Production** (and Preview if you use preview deployments).
+2. Under **Settings → Environment Variables**, add `PAGESPEED_API_KEY`,
+   `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` for **Production**
+   (and Preview if you use preview deployments). Use keys from a Clerk
+   **production** instance for Production. Add them **before** pushing a
+   commit that Vercel deploys, or that build fails.
 3. **Redeploy** after adding or changing any variable. Existing deployments
    keep the values they were built with.
 4. The site URL used in metadata, `robots.txt` and the sitemap comes from
@@ -81,6 +91,7 @@ instead:
 
 | On-screen message | Likely cause | Fix |
 | --- | --- | --- |
+| Vercel build fails with a missing Clerk publishable key | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` or `CLERK_SECRET_KEY` isn't set for that Vercel environment | Add both Clerk keys under Settings → Environment Variables, then redeploy |
 | Analysis is temporarily unavailable | `PAGESPEED_API_KEY` is missing, invalid (log shows `status: 400`), or not allowed to use PageSpeed (log shows `status: 403`: the API isn't enabled in the key's project, the key's API restrictions exclude it, or an org policy or billing blocks it) | Check the key is an API key starting with `AIza` (not an OAuth client secret) for a project with the **PageSpeed Insights API** enabled and no application restrictions. If in doubt, create a fresh one with **Get a Key** (see [Environment](#environment)). Set it for the right Vercel environment, then redeploy |
 | Too many analyses right now | The PageSpeed quota for the key is used up (HTTP 429) | Wait, or raise the quota in Google Cloud Console |
 | The analysis took too long | Google didn't finish within 60 s | Retry, or try the other device |

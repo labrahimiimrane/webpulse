@@ -47,10 +47,10 @@
 **Suggested fix:** Reword the two `AuditResult` field comments to say what the field holds (for example "Lighthouse's inline-Markdown description" and "Raw `details`, parsed by `parseDetailsTable`"), and drop the feature-number reference in `schema.ts:4`. No current requirement is lost.
 **Resolution:** fixed 2026-11-27 by fix `audit-cleanup-dead-code-stale-comments-readme`. `AuditResult.description` and `details` comments now say what each field holds, and `schema.ts:4` no longer names feature numbers. Comments only. Awaiting `/audit` to close.
 
-### F-14 [P3] fixed - README uses the ellipsis character the Writing standard disallows
+### F-17 [P3] open - Spec verification record uses the ellipsis character
 
-**File:** README.md:39
-**Found:** 2026-11-27 by /audit (scope: full; lens: quality)
-**Why it matters:** `blueprint/context/coding-standards.md` (Writing) says to avoid the ellipsis character in READMEs. `README.md:39` and `README.md:84` use U+2026 in "AIza" followed by an ellipsis. Both were added by feature 20 and the 403 fix. It's cosmetic standards drift.
-**Suggested fix:** Replace the ellipsis with three periods, or reword (for example "a key starting with `AIza`"). No current requirement is lost.
-**Resolution:** fixed 2026-11-27 by fix `audit-cleanup-dead-code-stale-comments-readme`. Both README lines now say the key starts with `AIza`, and the README has no U+2026, U+2014 or U+2013 characters. Awaiting `/audit` to close.
+**File:** blueprint/context/current-feature.md:162
+**Found:** 2026-11-28 by /audit independent (scope: current; lens: quality)
+**Why it matters:** The verification record says a signed-out `/account` lands on `/sign-in?redirect_url=` followed by U+2026 and `/account`. `blueprint/context/coding-standards.md:177-180` (Writing) covers specs and says to avoid the ellipsis character, and the spec's own Notes for the AI repeat it. It's the same cosmetic drift as F-16, in the doc `/complete` archives.
+**Suggested fix:** Replace the character with three periods, or write the example in full (for example `/sign-in?redirect_url=<encoded /account URL>`), through the normal spec-revision path. That changes the spec hash, so it needs a new review request. No current requirement is lost.
+**Resolution:**

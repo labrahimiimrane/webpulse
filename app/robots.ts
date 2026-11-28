@@ -6,7 +6,7 @@ import { siteUrl } from "@/lib/seo";
 // that reach them another way.
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/report", "/history", "/api/"] },
+    rules: { userAgent: "*", allow: "/", disallow: ["/report", "/history", "/account", "/sign-in", "/sign-up", "/api/"] },
     sitemap: `${siteUrl({ VERCEL_PROJECT_PRODUCTION_URL: process.env.VERCEL_PROJECT_PRODUCTION_URL })}/sitemap.xml`,
   };
 }

@@ -1,6 +1,6 @@
 # WebPulse - Project Overview
 
-<!-- blueprint:source-hash e6c5a59e867d01ac0692dcc2e7419ce91800ba8e74949200c1e9ad11b57d5079 -->
+<!-- blueprint:source-hash 0068656b80bb10a961bef12e587cf6834c79c5b841d4bb72721829151bea4942 -->
 
 > A public website auditing tool that wraps Google PageSpeed Insights in a clear,
 > professional SaaS-style report: scores, metrics, audits, and recommendations.
@@ -18,7 +18,8 @@ same real analysis as clear scores, detailed results, and actionable fixes.
 - Web developers and freelancers - drill into audits and metrics.
 - Digital agencies - evaluate client sites.
 
-Single access tier: anonymous public visitors. No accounts in the MVP.
+MVP: a single access tier, anonymous public visitors. Post-MVP (feature 26):
+optional signed-in users with a private workspace; anonymous use stays fully supported.
 
 ## Usage model
 
@@ -33,6 +34,9 @@ Single access tier: anonymous public visitors. No accounts in the MVP.
 - **Persistence:** reports live only for the browser session.
 - **Non-requirements (MVP):** auth, subscriptions, payments, scheduled
   monitoring, permanent report storage, database.
+- **Accounts (post-MVP, 26):** optional, via Clerk. Every analysis feature works
+  signed out. User data is scoped to the signed-in Clerk user id, never a
+  client-supplied id.
 
 ## Features
 
@@ -80,11 +84,15 @@ Build-plan order. Headline: **4-8** (real PageSpeed analysis) feeding **9-13**
 24. **Multiple Website Projects** - organize audits for multiple websites.
 25. **Shareable Reports** - shareable report links for clients and team members.
 26. **User Authentication** - accounts and private user workspaces.
+    - 26a. **Accounts and Sign-in** - optional Clerk sign up/in/out, account menu, protected account page.
+    - 26b. **Private Workspace** - save analyses to the signed-in account (Postgres + Prisma) and show them in History.
 
 ## Data model
 
-No database. Data comes from the PSI API, is normalized server-side, and is held
-in the browser session. Shapes below are derived from section 4 and the features
+No database in the MVP. Data comes from the PSI API, is normalized server-side,
+and is held in the browser. Post-MVP 26b adds Postgres (Prisma) for account-owned
+saved analyses keyed by the Clerk user id (`clerkUserId`); its schema is defined
+by the 26b spec. Shapes below are derived from section 4 and the features
 that consume them. `null` means unavailable, never `0`.
 
 ### AnalysisRequest
@@ -169,6 +177,8 @@ Each is `Metric | null`: `lcp`, `fcp`, `cls`, `tbt`, `speedIndex`.
 - **Zod** - URL/request validation and PSI response parsing
 - **Google PageSpeed Insights API** - the sole analysis source
 - **Vercel** - hosting
+- **Clerk** (post-MVP, 26a) - optional accounts and sessions
+- **Postgres + Prisma** (post-MVP, 26b) - account workspace storage
 
 ## Monetization
 
@@ -199,8 +209,9 @@ clear error messages.
 
 - **Host:** Vercel; Next.js full-stack app
 - **Build:** `npm run build` · **Start:** `npm run start` · **Output:** Next.js default
-- **Env vars:** `PAGESPEED_API_KEY` (server-only)
-- **Database / storage:** none
+- **Env vars:** `PAGESPEED_API_KEY` (server-only); post-MVP `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`,
+  `CLERK_SECRET_KEY` (26a) and `DATABASE_URL` (26b)
+- **Database / storage:** none in the MVP; hosted Postgres from 26b
 - **Health check:** `/api/health`
 - **Domain:** Vercel URL initially; custom domain optional
 
@@ -213,10 +224,9 @@ clear error messages.
   Feature 22 (Analysis History) saves and revisits past reports. Its spec chose
   browser-local storage (IndexedDB, last 20, no server or database). Record this
   post-MVP change in sections 4 and 9.
-- **Post-MVP features vs. the usage model.** 23 (scheduled monitoring), 24
-  (projects), 25 (shareable links) and 26 (accounts) need what section 9 rules out
-  for the MVP: auth, scheduled jobs, server storage or a database. Sections 4, 8
-  and 9 say nothing yet about data, storage, retention or deployment for them.
+- **Post-MVP features vs. the usage model.** Accounts (Clerk) and Postgres are now
+  planned for 26. Scheduled jobs (23b), projects (24) and shareable links (25)
+  still have no data, retention or deployment decisions in sections 4, 8 and 9.
 - **Monetization vs. build plan.** Section 6 lists free and Pro tiers with
   analysis limits; feature 27 (Subscription Plans) was removed from the build
   plan, so no item delivers them.

@@ -108,6 +108,11 @@ Unavailable metrics must be displayed as unavailable rather than zero.
 
 Analysis results do not need to be permanently stored in the initial MVP.
 
+Post-MVP (feature 26): optional user accounts. Account data and the private
+workspace (analyses saved to a signed-in account) are stored in Postgres via
+Prisma, keyed by the Clerk user id. Anonymous visitors keep the browser-only
+history.
+
 ## 5. Tech - What stack are we using?
 
 - **Framework:** Next.js (App Router).
@@ -119,6 +124,8 @@ Analysis results do not need to be permanently stored in the initial MVP.
 - **Validation:** Zod.
 - **API:** Google PageSpeed Insights API.
 - **Deployment:** Vercel.
+- **Authentication (post-MVP, feature 26):** Clerk.
+- **Database (post-MVP, feature 26b):** hosted Postgres with Prisma.
 
 ## 6. Monetize - How will this make money?
 
@@ -205,6 +212,8 @@ Unavailable scores should have a separate unavailable state.
 - **API:** Google PageSpeed Insights API.
 - **Environment variables:**
   - `PAGESPEED_API_KEY`
+  - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` (post-MVP, feature 26a)
+  - `DATABASE_URL` (post-MVP, feature 26b)
 - **Database:** Not required.
 - **Storage:** No external storage required.
 - **Domain:** Vercel deployment URL initially; custom domain optional.
@@ -227,3 +236,6 @@ Unavailable scores should have a separate unavailable state.
 - Respect Google PageSpeed Insights API usage limits.
 - Previous reports do not need to persist after the browser session.
 - No authentication, subscriptions, payments, scheduled monitoring, or permanent report storage in the initial MVP.
+- Post-MVP (feature 26): accounts are optional. Every analysis feature stays usable
+  without signing in; accounts add a private workspace. User data is always scoped
+  to the signed-in Clerk user id, never a client-supplied id.
