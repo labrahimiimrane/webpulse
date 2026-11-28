@@ -49,7 +49,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <ClerkProvider signInUrl="/sign-in" signUpUrl="/sign-up">
+        {/* The site runs on Clerk development keys until it has a custom domain; hide the dev-mode label. */}
+        <ClerkProvider
+          signInUrl="/sign-in"
+          signUpUrl="/sign-up"
+          appearance={{ options: { unsafe_disableDevelopmentModeWarnings: true } }}
+        >
           <a
             href="#main-content"
             className="sr-only rounded-md bg-background px-3 py-2 text-sm font-medium print:hidden ring-3 ring-ring/50 focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-20"
