@@ -10,9 +10,10 @@ import { clearAnalyses, deleteAnalysis, getAnalysis, isAnalysisId, listAnalyses 
 // which the History UI shows as "unavailable". Errors are logged without ids or URLs.
 
 async function asUser<T>(fn: (userId: string) => Promise<T>): Promise<StoreResult<T>> {
-  const { userId } = await auth();
-  if (!userId) return { ok: false };
   try {
+    // Inside the try: a failing session check is "unavailable" too, never a thrown error.
+    const { userId } = await auth();
+    if (!userId) return { ok: false };
     return { ok: true, value: await fn(userId) };
   } catch (error) {
     const code = typeof error === "object" && error !== null && "code" in error ? String(error.code) : "unknown";

@@ -63,3 +63,19 @@ describe("account history actions", () => {
     expect(logged).not.toContain("user_1");
   });
 });
+
+describe("account history actions when the session check fails", () => {
+  it("answers unavailable, logs only the code and never touches the database", async () => {
+    auth.mockRejectedValue(Object.assign(new Error("clerk handshake for user_9 failed"), { code: "clerk_err" }));
+    expect(await listAccountHistory()).toEqual({ ok: false });
+    expect(await getAccountHistoryEntry(ID)).toEqual({ ok: false });
+    expect(await deleteAccountHistoryEntry(ID)).toEqual({ ok: false });
+    expect(await clearAccountHistory()).toEqual({ ok: false });
+    for (const fn of [repo.listAnalyses, repo.getAnalysis, repo.deleteAnalysis, repo.clearAnalyses]) {
+      expect(fn).not.toHaveBeenCalled();
+    }
+    const logged = vi.mocked(console.error).mock.calls.flat().join(" ");
+    expect(logged).toContain("clerk_err");
+    expect(logged).not.toContain("user_9");
+  });
+});

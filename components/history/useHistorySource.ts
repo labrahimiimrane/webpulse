@@ -21,13 +21,24 @@ export type HistorySource = {
   clear: () => Promise<StoreResult<void>>;
 };
 
+/**
+ * Server action calls can reject on their own (offline, a stale action id after a deploy).
+ * The History components rely on the StoreResult contract that a call never throws, so a
+ * rejected call becomes { ok: false }, the same "unavailable" state as a database error.
+ */
+export function neverThrows<A extends unknown[], T>(
+  action: (...args: A) => Promise<StoreResult<T>>,
+): (...args: A) => Promise<StoreResult<T>> {
+  return (...args) => action(...args).catch((): StoreResult<T> => ({ ok: false }));
+}
+
 const ACCOUNT: HistorySource = {
   kind: "account",
   limit: ACCOUNT_HISTORY_LIMIT,
-  list: listAccountHistory,
-  get: getAccountHistoryEntry,
-  remove: deleteAccountHistoryEntry,
-  clear: clearAccountHistory,
+  list: neverThrows(listAccountHistory),
+  get: neverThrows(getAccountHistoryEntry),
+  remove: neverThrows(deleteAccountHistoryEntry),
+  clear: neverThrows(clearAccountHistory),
 };
 
 const BROWSER: HistorySource = {
