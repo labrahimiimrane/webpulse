@@ -70,6 +70,13 @@ npx prisma migrate deploy   # applies prisma/migrations to DATABASE_URL
 `npm install` runs `prisma generate` automatically. After changing
 `prisma/schema.prisma`, create a migration with `npx prisma migrate dev --name <change>`.
 
+**Projects.** Signed-in users can group websites into up to 5 projects of 10
+websites each at `/projects` (for example, one per client). A project page shows
+each website's latest saved scores for mobile and desktop, taken from the
+account's history (manual and automatic runs), with links to the saved report,
+its trend and a fresh analysis. It makes no PageSpeed calls on its own. Deleting
+a project removes its website list only; saved analyses and monitors stay.
+
 **Monitoring (Vercel Cron).** Signed-in users can monitor up to 3 websites from
 `/account`. `vercel.json` schedules `GET /api/cron/monitor` once a day at 06:00
 UTC (Vercel's Hobby plan allows at most one run a day). The route only runs with

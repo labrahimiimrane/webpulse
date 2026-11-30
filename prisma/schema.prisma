@@ -65,3 +65,27 @@ model Monitor {
   @@unique([clerkUserId, url, strategy])
   @@index([lastRunAt])
 }
+
+/// A named group of websites owned by one user (feature 24). Websites are reached only
+/// through a project the signed-in user owns.
+model Project {
+  id          String        @id @default(uuid()) @db.Uuid
+  clerkUserId String
+  /// 1-60 characters after trimming; rendered as plain text.
+  name        String
+  createdAt   DateTime      @default(now())
+  sites       ProjectSite[]
+
+  @@index([clerkUserId, createdAt])
+}
+
+model ProjectSite {
+  id        String   @id @default(uuid()) @db.Uuid
+  projectId String   @db.Uuid
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  /// Normalized by parseWebsiteUrl.
+  url       String
+  addedAt   DateTime @default(now())
+
+  @@unique([projectId, url])
+}

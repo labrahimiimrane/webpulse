@@ -94,3 +94,19 @@
 **Why it matters:** Data / contracts says `addMonitor(formData)` returns `{ ok: true } | { ok: false, field?, message }` with four messages. The shipped action (`app/account/actions.ts:11-14,35`) is `addMonitor(previous, formData)` for `useActionState` and returns `{ status: "idle" | "added" | "error", ... }`, and it adds two messages the spec does not list ("Choose Mobile, Desktop or Both." and "Sign in again to manage monitored websites."). `removeMonitor` returns `{ ok }`, which the spec does not state. Behavior matches the spec's intent; only the recorded contract is out of date, and `/complete` archives the spec as written. The Implementation notes already record other deviations, so this one is easy to miss.
 **Suggested fix:** Through the normal spec-revision path, update the `addMonitor` and `removeMonitor` entries to the shipped signatures, return shapes and messages. That changes the spec hash, so it needs a new review request; alternatively the user can accept the drift. No current requirement is lost.
 **Resolution:**
+
+### F-27 [P3] open - Shared project form carries unused props and an unused re-export
+
+**File:** components/projects/TextActionForm.tsx:17
+**Found:** 2026-11-30 by /audit independent (scope: current; lens: quality)
+**Why it matters:** `TextActionForm` declares `hideLabel` (line 17) and `className` (line 27) and wires both into the markup, but none of its three callers (`AddSiteForm`, `CreateProjectForm`, `ProjectRow`) passes either. `lib/workspace/project-view.ts:71` re-exports `CATEGORY_ORDER`, which nothing imports from there (`SiteCard` imports it from `@/lib/report/scores`). Speculative surface that readers must keep in mind for no current use.
+**Suggested fix:** Delete the `hideLabel` and `className` props and their uses in `TextActionForm`, and delete the `export { CATEGORY_ORDER }` line in `project-view.ts`. No current requirement is lost.
+**Resolution:**
+
+### F-28 [P3] open - Spec action-result contract differs from the shipped project actions
+
+**File:** blueprint/context/current-feature.md:78
+**Found:** 2026-11-30 by /audit independent (scope: current; lens: quality)
+**Why it matters:** The spec (lines 78 and 234-236) says each project action returns `{ ok: true } | { ok: false; field?; message }`. The shipped form actions (`app/projects/actions.ts:12-15`) take `(previous, formData)` for `useActionState` and return `{ status: "idle" | "done" | "error", field?, message }`, and `deleteProject` and `removeProjectSite` (lines 59 and 97) return `{ ok: boolean }` with no message. A signed-out create also reuses the "This project isn't in your account." message. Behavior matches the spec's intent, and the Implementation notes record other deviations but not this one, so the archived spec will misstate the contract (the same drift as F-26).
+**Suggested fix:** Through the normal spec-revision path, record the shipped signatures and return shapes in Data / contracts, or have the user accept the drift. A spec edit changes the spec hash and needs a new review request. No current requirement is lost.
+**Resolution:**

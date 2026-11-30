@@ -1,8 +1,8 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 
-// Accounts are optional: only the account page needs a session. Every analysis,
+// Accounts are optional: only the account and projects pages need a session. Every analysis,
 // history, health and metadata route stays public.
-const isProtectedRoute = createRouteMatcher(["/account(.*)"]);
+const isProtectedRoute = createRouteMatcher(["/account(.*)", "/projects(.*)"]);
 
 // Explicit URLs keep the protect() redirect on this site's own /sign-in (with a return
 // URL) instead of Clerk's hosted page, without relying on extra env vars.
