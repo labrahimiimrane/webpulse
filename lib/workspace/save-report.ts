@@ -19,7 +19,7 @@ export async function saveReportToAccount(input: { url: string; strategy: Strate
   if (!userId) return;
   after(async () => {
     try {
-      await saveAnalysis(userId, input);
+      await saveAnalysis(userId, input, "manual");
     } catch (error) {
       const code = typeof error === "object" && error !== null && "code" in error ? String(error.code) : "unknown";
       console.error(`Saving an analysis to the account failed (code: ${code}).`);

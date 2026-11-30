@@ -4,6 +4,7 @@ import { psiResponseSchema, type PsiResponse } from "@/lib/pagespeed/schema";
 import { extractAudits } from "./audits";
 import { extractFieldData } from "./field";
 import {
+  collapseMonitorRuns,
   addHistoryEntry,
   createHistoryEntry,
   HISTORY_LIMIT,
@@ -145,5 +146,37 @@ describe("history list", () => {
 
   it("sorts by savedAt, newest first", () => {
     expect(sortHistory([entry(1), entry(3), entry(2)]).map((e) => e.id)).toEqual([uuid(3), uuid(2), uuid(1)]);
+  });
+});
+
+describe("parseHistoryEntry source", () => {
+  it("keeps a manual or monitor source and leaves browser entries without one", () => {
+    expect(parseHistoryEntry({ ...entry(1), source: "monitor" })?.source).toBe("monitor");
+    expect(parseHistoryEntry({ ...entry(1), source: "manual" })?.source).toBe("manual");
+    expect(parseHistoryEntry(entry(1))).not.toHaveProperty("source");
+  });
+
+  it("rejects any other source value", () => {
+    expect(parseHistoryEntry({ ...entry(1), source: "cron" })).toBeNull();
+    expect(parseHistoryEntry({ ...entry(1), source: 1 })).toBeNull();
+  });
+});
+
+describe("collapseMonitorRuns", () => {
+  it("keeps every manual entry and only the newest monitor run per website and device", () => {
+    const site = "https://monitored.example.com/";
+    const list: HistoryEntry[] = [
+      { ...entry(1), url: site, source: "monitor" },
+      { ...entry(2), url: site, source: "manual" },
+      { ...entry(3), url: site, source: "monitor" },
+      { ...entry(4), url: site, strategy: "desktop", source: "monitor" },
+      entry(5),
+    ];
+    expect(collapseMonitorRuns(list).map((e) => e.id)).toEqual([entry(1).id, entry(2).id, entry(4).id, entry(5).id]);
+  });
+
+  it("returns browser-only lists unchanged", () => {
+    const list = [entry(1), entry(2)];
+    expect(collapseMonitorRuns(list)).toEqual(list);
   });
 });

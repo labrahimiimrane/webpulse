@@ -78,3 +78,19 @@
 **Why it matters:** `saveReportToAccount` carries three contracts from the spec: signed out it writes nothing, signed in it defers the save with `after()`, and a failure is logged with only the error code (no user id, URL or connection string). `SaveToHistory` must skip IndexedDB while signed in and wait for `isLoaded`. None of these has a Vitest case; they rely on the one-time browser verification. The equivalent logging and signed-out contracts for the server actions are covered in `app/history/actions.test.ts`, so a regression in the save path (for example logging `error.message`) would go unnoticed. The spec's Testing list did not require these, so this is a follow-up, not a gap against the spec.
 **Suggested fix:** Add `lib/workspace/save-report.test.ts` with `auth`, `connection`, `after` and `saveAnalysis` mocked: signed out (no `after`), signed in (`saveAnalysis` called with the session user), and a rejected save whose log contains the code but not the user id or a `postgres://` string. No current requirement is lost.
 **Resolution:**
+
+### F-25 [P3] open - Monitor list keeps its own copy of the PageSpeed error kinds
+
+**File:** components/account/MonitorsSection.tsx:12
+**Found:** 2026-11-30 by /audit independent (scope: current; lens: quality)
+**Why it matters:** `ERROR_KINDS` hard-codes the seven `PageSpeedErrorKind` values to guard `lastErrorKind` before calling `getErrorCopy`. `lib/pagespeed/error-copy.ts:8-55` already holds `ERROR_COPY`, typed `satisfies Record<PageSpeedErrorKind, ErrorCopy>`, which the existing tests use as the source of kinds. If a kind is added to the client, `ERROR_COPY` must change (the type enforces it) but this set would not, and the monitor would silently show the generic "The check didn't finish" for the new kind.
+**Suggested fix:** Delete `ERROR_KINDS` and guard with `Object.hasOwn(ERROR_COPY, monitor.lastErrorKind)`. No current requirement is lost.
+**Resolution:**
+
+### F-26 [P3] open - Spec contracts for the monitor actions differ from the shipped signatures
+
+**File:** blueprint/context/current-feature.md:273
+**Found:** 2026-11-30 by /audit independent (scope: current; lens: quality)
+**Why it matters:** Data / contracts says `addMonitor(formData)` returns `{ ok: true } | { ok: false, field?, message }` with four messages. The shipped action (`app/account/actions.ts:11-14,35`) is `addMonitor(previous, formData)` for `useActionState` and returns `{ status: "idle" | "added" | "error", ... }`, and it adds two messages the spec does not list ("Choose Mobile, Desktop or Both." and "Sign in again to manage monitored websites."). `removeMonitor` returns `{ ok }`, which the spec does not state. Behavior matches the spec's intent; only the recorded contract is out of date, and `/complete` archives the spec as written. The Implementation notes already record other deviations, so this one is easy to miss.
+**Suggested fix:** Through the normal spec-revision path, update the `addMonitor` and `removeMonitor` entries to the shipped signatures, return shapes and messages. That changes the spec hash, so it needs a new review request; alternatively the user can accept the drift. No current requirement is lost.
+**Resolution:**

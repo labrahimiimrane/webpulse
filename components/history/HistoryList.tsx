@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, History, LineChart, Trash2 } from "lucide-react";
+import { ArrowRight, CalendarClock, History, LineChart, Trash2 } from "lucide-react";
 import { DeviceLabel } from "@/components/report/DeviceLabel";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { formatAnalysisDate } from "@/lib/report/format";
-import type { HistoryEntry } from "@/lib/report/history";
+import { collapseMonitorRuns, type HistoryEntry } from "@/lib/report/history";
 import { CATEGORY_LABEL, CATEGORY_ORDER, extractCategoryScores } from "@/lib/report/scores";
 import { groupHistoryBySite } from "@/lib/report/trends";
 import { HistoryMessage, HistoryUnavailable } from "./HistoryStates";
@@ -74,10 +75,17 @@ export function HistoryList() {
 
   const runCounts = new Map(groupHistoryBySite(state.entries).map((g) => [`${g.strategy}\n${g.url}`, g.runs.length]));
 
+  const hasMonitorRuns = state.entries.some((entry) => entry.source === "monitor");
+
   return (
     <>
+      {hasMonitorRuns && (
+        <p className="mb-3 text-sm text-muted-foreground">
+          Daily checks for monitored websites show their latest run here. Open Trend to see every run.
+        </p>
+      )}
       <ul className="grid gap-3">
-        {state.entries.map((entry) => {
+        {collapseMonitorRuns(state.entries).map((entry) => {
           const date = formatAnalysisDate(entry.analyzedAt);
           const runs = runCounts.get(`${entry.strategy}\n${entry.url}`) ?? 1;
           return (
@@ -87,6 +95,12 @@ export function HistoryList() {
                   <p className="font-mono text-sm break-all">{entry.url}</p>
                   <p className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
                     <DeviceLabel strategy={entry.strategy} />
+                    {entry.source === "monitor" && (
+                      <Badge variant="outline" className="gap-1">
+                        <CalendarClock aria-hidden="true" />
+                        Automatic
+                      </Badge>
+                    )}
                     {date && <time dateTime={entry.analyzedAt}>{date}</time>}
                   </p>
                   <Scores entry={entry} />

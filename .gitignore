@@ -43,3 +43,6 @@ next-env.d.ts
 
 # Prisma client (generated on install)
 /lib/workspace/generated
+
+# Playwright MCP browser logs and snapshots (local only, may hold personal browsing data)
+/.playwright-mcp/

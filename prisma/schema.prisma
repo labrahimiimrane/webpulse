@@ -15,6 +15,17 @@ enum Strategy {
   desktop
 }
 
+/// Where a saved analysis came from: opened by the user, or a scheduled monitor run.
+enum AnalysisSource {
+  manual
+  monitor
+}
+
+enum MonitorStatus {
+  ok
+  failed
+}
+
 /// One saved analysis owned by a Clerk user. Rows are only ever read or written
 /// with the signed-in user's id from the server session.
 model SavedAnalysis {
@@ -30,7 +41,27 @@ model SavedAnalysis {
   snapshot    Json
   /// toSummarySnapshot(snapshot): scores and lab metrics for lists and trends.
   summary     Json
+  /// Manual and monitor runs have separate retention limits.
+  source      AnalysisSource @default(manual)
 
   @@unique([clerkUserId, url, strategy, analyzedAt])
   @@index([clerkUserId, savedAt(sort: Desc)])
+  @@index([clerkUserId, source, savedAt(sort: Desc)])
+}
+
+/// One website + device a user asked to have re-checked daily (feature 23b).
+model Monitor {
+  id            String         @id @default(uuid()) @db.Uuid
+  clerkUserId   String
+  /// Normalized by parseWebsiteUrl.
+  url           String
+  strategy      Strategy
+  createdAt     DateTime       @default(now())
+  lastRunAt     DateTime?
+  lastStatus    MonitorStatus?
+  /// A PageSpeedErrorKind, never a raw message.
+  lastErrorKind String?
+
+  @@unique([clerkUserId, url, strategy])
+  @@index([lastRunAt])
 }

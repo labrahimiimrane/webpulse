@@ -9,7 +9,20 @@ const db = {
 };
 vi.mock("./db", () => ({ getDb: () => db }));
 
-const { ACCOUNT_HISTORY_LIMIT, clearAnalyses, deleteAnalysis, getAnalysis, isAnalysisId, listAnalyses, rowToEntry, saveAnalysis, trimToLimit } =
+const {
+  ACCOUNT_HISTORY_LIMIT,
+  MONITOR_RUNS_KEPT,
+  clearAnalyses,
+  deleteAnalysis,
+  getAnalysis,
+  isAnalysisId,
+  listAnalyses,
+  rowToEntry,
+  saveAnalysis,
+  trimMonitorAccount,
+  trimMonitorRuns,
+  trimToLimit,
+} =
   await import("./saved-analyses");
 
 const snapshot = toHistorySnapshot(psiResponseSchema.parse(fixture));
@@ -64,6 +77,49 @@ describe("saveAnalysis", () => {
   });
 });
 
+describe("saveAnalysis source", () => {
+  it("defaults to manual and trims only manual rows", async () => {
+    db.savedAnalysis.createMany.mockResolvedValue({ count: 1 });
+    await saveAnalysis(USER, { url: "https://example.com/", strategy: "mobile", snapshot });
+    expect(db.savedAnalysis.createMany.mock.calls[0][0].data[0].source).toBe("manual");
+    expect(db.$executeRaw.mock.calls[0][0].sql).toContain(`"source" = 'manual'`);
+  });
+
+  it("saves a monitor run and trims that website and device's monitor runs only", async () => {
+    db.savedAnalysis.createMany.mockResolvedValue({ count: 1 });
+    await saveAnalysis(USER, { url: "https://example.com/", strategy: "desktop", snapshot }, "monitor");
+    expect(db.savedAnalysis.createMany.mock.calls[0][0].data[0].source).toBe("monitor");
+    const trim = db.$executeRaw.mock.calls[0][0];
+    expect(trim.sql).toContain(`"source" = 'monitor'`);
+    expect(trim.sql).not.toContain(`'manual'`);
+    expect(trim.values).toEqual([USER, "https://example.com/", "desktop", USER, "https://example.com/", "desktop", MONITOR_RUNS_KEPT]);
+  });
+});
+
+describe("monitor account cap", () => {
+  it("trims the site's runs, then the account's automatic runs to the overall cap, never manual rows", async () => {
+    db.savedAnalysis.createMany.mockResolvedValue({ count: 1 });
+    await saveAnalysis(USER, { url: "https://example.com/", strategy: "mobile", snapshot }, "monitor");
+    expect(db.$executeRaw).toHaveBeenCalledTimes(2);
+    const account = db.$executeRaw.mock.calls[1][0];
+    expect(account.sql).toContain(`"source" = 'monitor'`);
+    expect(account.sql).not.toContain(`'manual'`);
+    expect(account.values).toEqual([USER, USER, MONITOR_RUNS_KEPT * 3 * 2]);
+  });
+
+  it("is parameterized", () => {
+    expect(trimMonitorAccount("u'; DROP TABLE x; --").sql).not.toContain("DROP TABLE");
+  });
+});
+
+describe("trimMonitorRuns", () => {
+  it("binds every value as a parameter", () => {
+    const query = trimMonitorRuns("u'; DROP TABLE x; --", "https://a.com/'--", "mobile");
+    expect(query.sql).not.toContain("DROP TABLE");
+    expect(query.sql).not.toContain("a.com");
+  });
+});
+
 describe("trimToLimit", () => {
   it("is parameterized and scoped to one user, keeping the newest ACCOUNT_HISTORY_LIMIT", () => {
     const query = trimToLimit("user_x'; DROP TABLE x; --");
@@ -74,17 +130,29 @@ describe("trimToLimit", () => {
 });
 
 describe("reads and deletes", () => {
-  it("lists the user's summaries and skips invalid rows", async () => {
-    db.savedAnalysis.findMany.mockResolvedValue([
-      { ...row(), summary: snapshot },
-      { ...row({ id: "00000000-0000-4000-8000-000000000002" }), summary: { broken: true } },
-    ]);
+  it("lists manual and monitor summaries newest first, scoped to the user, skipping invalid rows", async () => {
+    const MON = "00000000-0000-4000-8000-000000000003";
+    db.savedAnalysis.findMany.mockImplementation(async ({ where }: { where: { source: string } }) =>
+      where.source === "manual"
+        ? [
+            { ...row({ source: "manual" }), summary: snapshot },
+            { ...row({ id: "00000000-0000-4000-8000-000000000002", source: "manual" }), summary: { broken: true } },
+          ]
+        : [{ ...row({ id: MON, source: "monitor", savedAt: new Date("2026-11-30T11:00:00.000Z") }), summary: snapshot }],
+    );
     const list = await listAnalyses(USER);
-    expect(list.map((e) => e.id)).toEqual([ID]);
-    const query = db.savedAnalysis.findMany.mock.calls[0][0];
-    expect(query.where).toEqual({ clerkUserId: USER });
-    expect(query.take).toBe(ACCOUNT_HISTORY_LIMIT);
-    expect(query.select).not.toHaveProperty("snapshot");
+    expect(list.map((e) => [e.id, e.source])).toEqual([
+      [MON, "monitor"],
+      [ID, "manual"],
+    ]);
+    const queries = db.savedAnalysis.findMany.mock.calls.map((c) => c[0]);
+    expect(queries.map((q) => q.where)).toEqual([
+      { clerkUserId: USER, source: "manual" },
+      { clerkUserId: USER, source: "monitor" },
+    ]);
+    expect(queries[0].take).toBe(ACCOUNT_HISTORY_LIMIT);
+    expect(queries[1].take).toBe(MONITOR_RUNS_KEPT * 3 * 2);
+    for (const q of queries) expect(q.select).not.toHaveProperty("snapshot");
   });
 
   it("gets one analysis only for its owner and never queries a non-UUID id", async () => {

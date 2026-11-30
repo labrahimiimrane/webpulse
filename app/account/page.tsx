@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { Container } from "@/components/layout/Container";
+import { MonitorsSection } from "@/components/account/MonitorsSection";
 import { Card } from "@/components/ui/card";
 import { formatAnalysisDate } from "@/lib/report/format";
 
@@ -29,7 +30,7 @@ async function AccountDetails() {
         {memberSince && <p className="mt-1 text-sm text-muted-foreground">Member since {memberSince}</p>}
       </div>
       <p className="text-sm text-muted-foreground">
-        While you&apos;re signed in, every report you open is saved to your account (your latest 50), so your history follows you to any device.{" "}
+        While you&apos;re signed in, every report you open is saved to your account (your latest 50), and monitored websites below are checked daily, so your history follows you to any device.{" "}
         <Link href="/history" className="font-medium text-primary underline-offset-4 hover:underline">
           View history
         </Link>
@@ -38,12 +39,24 @@ async function AccountDetails() {
   );
 }
 
+/** Reads the session again (cheap) so each card can stream on its own. */
+async function AccountMonitors() {
+  const { userId } = await auth();
+  if (!userId) return null;
+  return <MonitorsSection userId={userId} />;
+}
+
 export default function AccountPage() {
   return (
     <Container className="max-w-2xl py-8 sm:py-12">
       <Suspense fallback={<p className="text-sm text-muted-foreground">Loading account...</p>}>
         <AccountDetails />
       </Suspense>
+      <div className="mt-6">
+        <Suspense fallback={<p className="text-sm text-muted-foreground">Loading monitored websites</p>}>
+          <AccountMonitors />
+        </Suspense>
+      </div>
     </Container>
   );
 }

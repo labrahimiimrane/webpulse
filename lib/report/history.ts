@@ -6,6 +6,10 @@ import { parseWebsiteUrl, type Strategy } from "@/lib/website-url";
 export const HISTORY_LIMIT = 20;
 /** Signed-in accounts keep more: saving past this drops the account's oldest analysis. */
 export const ACCOUNT_HISTORY_LIMIT = 50;
+/** Scheduled monitor runs kept per website and device, separate from the manual limit. */
+export const MONITOR_RUNS_KEPT = 30;
+/** Websites one account can monitor (each on mobile, desktop or both). */
+export const MONITOR_SITE_LIMIT = 3;
 const VERSION = 1;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -18,7 +22,11 @@ export type HistoryEntry = {
   analyzedAt: string;
   savedAt: string;
   snapshot: PsiResponse;
+  /** Account entries only: a scheduled monitor run, or one the user opened. Browser entries omit it (manual). */
+  source?: AnalysisSource;
 };
+
+export type AnalysisSource = "manual" | "monitor";
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -91,7 +99,8 @@ const validDate = (value: unknown): value is string => typeof value === "string"
 /** The entry when every field checks out, else null. */
 export function parseHistoryEntry(value: unknown): HistoryEntry | null {
   if (!isObject(value) || value.v !== VERSION) return null;
-  const { id, url, strategy, analyzedAt, savedAt, snapshot } = value;
+  const { id, url, strategy, analyzedAt, savedAt, snapshot, source } = value;
+  if (source !== undefined && source !== "manual" && source !== "monitor") return null;
   if (typeof id !== "string" || !UUID.test(id)) return null;
   if (typeof url !== "string") return null;
   const parsedUrl = parseWebsiteUrl(url);
@@ -100,7 +109,9 @@ export function parseHistoryEntry(value: unknown): HistoryEntry | null {
   if (!validDate(analyzedAt) || !validDate(savedAt)) return null;
   const parsedSnapshot = psiResponseSchema.safeParse(snapshot);
   if (!parsedSnapshot.success || parsedSnapshot.data.lighthouseResult.fetchTime !== analyzedAt) return null;
-  return { v: VERSION, id, url: parsedUrl.url, strategy, analyzedAt, savedAt, snapshot: parsedSnapshot.data };
+  const entry: HistoryEntry = { v: VERSION, id, url: parsedUrl.url, strategy, analyzedAt, savedAt, snapshot: parsedSnapshot.data };
+  if (source !== undefined) entry.source = source;
+  return entry;
 }
 
 /** One analysis = URL + device + PSI fetch time; a cached reload of it has the same key. */
@@ -121,4 +132,19 @@ export function addHistoryEntry(list: HistoryEntry[], entry: HistoryEntry): Hist
 
 export function removeHistoryEntry(list: HistoryEntry[], id: string): HistoryEntry[] {
   return list.filter((item) => item.id !== id);
+}
+
+/**
+ * The History list view: every manual analysis, plus only the newest automatic (monitor) run per
+ * website and device. Trends keep using the full list. Input and output are newest first.
+ */
+export function collapseMonitorRuns(entries: HistoryEntry[]): HistoryEntry[] {
+  const seen = new Set<string>();
+  return entries.filter((entry) => {
+    if (entry.source !== "monitor") return true;
+    const key = `${entry.strategy}\n${entry.url}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }

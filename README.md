@@ -35,6 +35,7 @@ npm run dev                  # http://localhost:3000
 | `PAGESPEED_API_KEY` | Yes | Server-only. Never sent to the browser or written to logs. |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Yes (build) | Clerk publishable key. Public by design. |
 | `CLERK_SECRET_KEY` | Yes (build) | Clerk secret key. Server-only. |
+| `CRON_SECRET` | Yes (monitoring) | Protects the daily monitoring job. Generate with `openssl rand -hex 32`. Server-only, never logged. Without it, the job refuses to run. |
 | `DATABASE_URL` | Yes (signed-in saving) | Postgres connection string (Neon). Server-only, never logged. Without it, reports still work but signed-in users' history shows as unavailable. |
 
 The quickest way to create the key is the **Get a Key** button on
@@ -69,12 +70,28 @@ npx prisma migrate deploy   # applies prisma/migrations to DATABASE_URL
 `npm install` runs `prisma generate` automatically. After changing
 `prisma/schema.prisma`, create a migration with `npx prisma migrate dev --name <change>`.
 
+**Monitoring (Vercel Cron).** Signed-in users can monitor up to 3 websites from
+`/account`. `vercel.json` schedules `GET /api/cron/monitor` once a day at 06:00
+UTC (Vercel's Hobby plan allows at most one run a day). The route only runs with
+`Authorization: Bearer <CRON_SECRET>`; Vercel sends that header automatically
+when `CRON_SECRET` is set for the deployment. Each run checks the monitors that
+weren't checked in the last 20 hours, a few at a time, for about 3 minutes, and
+stops early on a PageSpeed rate limit. Automatic runs keep their own newest 30
+per website and device (and at most 180 per account, so runs of websites you
+stopped monitoring age out). To run it by hand (locally or against a deployment):
+
+```bash
+curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/monitor
+```
+
+It answers with counts only, for example `{"checked":2,"saved":2,"failed":0,"skipped":0,"stoppedEarly":false}`.
+
 ## Deploy to Vercel
 
 1. Import the repository in Vercel. The Next.js preset works as is: build
    command `npm run build`, default output.
 2. Under **Settings → Environment Variables**, add `PAGESPEED_API_KEY`,
-   `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` and `DATABASE_URL` for **Production**
+   `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `DATABASE_URL` and `CRON_SECRET` for **Production**
    (and Preview if you use preview deployments). Use keys from a Clerk
    **production** instance for Production. Add them **before** pushing a
    commit that Vercel deploys, or that build fails.
@@ -109,6 +126,7 @@ npx prisma migrate deploy   # applies prisma/migrations to DATABASE_URL
 | --- | --- | --- |
 | Vercel build fails with a missing Clerk publishable key | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` or `CLERK_SECRET_KEY` isn't set for that Vercel environment | Add both Clerk keys under Settings → Environment Variables, then redeploy |
 | Analysis is temporarily unavailable | `PAGESPEED_API_KEY` is missing, invalid (log shows `status: 400`), or not allowed to use PageSpeed (log shows `status: 403`: the API isn't enabled in the key's project, the key's API restrictions exclude it, or an org policy or billing blocks it) | Check the key is an API key starting with `AIza` (not an OAuth client secret) for a project with the **PageSpeed Insights API** enabled and no application restrictions. If in doubt, create a fresh one with **Get a Key** (see [Environment](#environment)). Set it for the right Vercel environment, then redeploy |
+| Monitored websites say "Not checked yet" after 06:00 UTC | `CRON_SECRET` isn't set for Production (the job answers 503), the cron isn't registered, or the run stopped on a rate limit (the log shows `Monitor run:` with `stoppedEarly: true`) | Set `CRON_SECRET` for Production and redeploy, then check **Settings → Cron Jobs** in Vercel and the function log |
 | Your saved analyses couldn't be loaded (signed in) | `DATABASE_URL` is missing or wrong for that environment, the database is unreachable, or migrations weren't applied (the log shows `Account history request failed` with a Prisma code such as `P1001` or `P2021`) | Set `DATABASE_URL` for that Vercel environment, run `npx prisma migrate deploy` against it, then redeploy |
 | Too many analyses right now | The PageSpeed quota for the key is used up (HTTP 429) | Wait, or raise the quota in Google Cloud Console |
 | The analysis took too long | Google didn't finish within 60 s | Retry, or try the other device |
