@@ -29,7 +29,7 @@ async function AccountDetails() {
         {memberSince && <p className="mt-1 text-sm text-muted-foreground">Member since {memberSince}</p>}
       </div>
       <p className="text-sm text-muted-foreground">
-        Your saved analyses are still stored in this browser. Saving them to your account is coming next.{" "}
+        While you&apos;re signed in, every report you open is saved to your account (your latest 50), so your history follows you to any device.{" "}
         <Link href="/history" className="font-medium text-primary underline-offset-4 hover:underline">
           View history
         </Link>

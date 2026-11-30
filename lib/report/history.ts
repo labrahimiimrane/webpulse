@@ -4,6 +4,8 @@ import { psiResponseSchema, type PsiResponse } from "@/lib/pagespeed/schema";
 import { parseWebsiteUrl, type Strategy } from "@/lib/website-url";
 
 export const HISTORY_LIMIT = 20;
+/** Signed-in accounts keep more: saving past this drops the account's oldest analysis. */
+export const ACCOUNT_HISTORY_LIMIT = 50;
 const VERSION = 1;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

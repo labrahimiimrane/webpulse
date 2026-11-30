@@ -14,7 +14,14 @@ export function HistoryMessage({ icon: Icon, title, children }: { icon: LucideIc
   );
 }
 
-export function HistoryUnavailable() {
+export function HistoryUnavailable({ source = "browser" }: { source?: "account" | "browser" }) {
+  if (source === "account") {
+    return (
+      <HistoryMessage icon={DatabaseZap} title="Your saved analyses couldn't be loaded">
+        Something went wrong reaching your account history. Try again in a moment; reports still work.
+      </HistoryMessage>
+    );
+  }
   return (
     <HistoryMessage icon={DatabaseZap} title="History isn't available in this browser">
       Saving needs browser storage, which is turned off or blocked here (for example in some private windows).

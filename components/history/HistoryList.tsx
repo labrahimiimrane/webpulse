@@ -8,10 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { formatAnalysisDate } from "@/lib/report/format";
 import type { HistoryEntry } from "@/lib/report/history";
-import { clearHistory, deleteHistory, listHistory } from "@/lib/report/history-store";
 import { CATEGORY_LABEL, CATEGORY_ORDER, extractCategoryScores } from "@/lib/report/scores";
 import { groupHistoryBySite } from "@/lib/report/trends";
 import { HistoryMessage, HistoryUnavailable } from "./HistoryStates";
+import { useHistorySource } from "./useHistorySource";
 
 type State = { status: "loading" } | { status: "unavailable" } | { status: "ready"; entries: HistoryEntry[] };
 
@@ -29,33 +29,38 @@ function Scores({ entry }: { entry: HistoryEntry }) {
   );
 }
 
-/** This browser's saved analyses, newest first, with open, delete and clear. */
+/** Saved analyses (the account's when signed in, else this browser's), newest first, with open, delete and clear. */
 export function HistoryList() {
+  const source = useHistorySource();
   const [state, setState] = useState<State>({ status: "loading" });
 
   const load = useCallback(() => {
-    void listHistory().then((result) =>
+    if (!source) return;
+    void source.list().then((result) =>
       setState(result.ok ? { status: "ready", entries: result.value } : { status: "unavailable" }),
     );
-  }, []);
+  }, [source]);
 
   useEffect(load, [load]);
 
+  if (!source || state.status === "loading") return <p className="text-sm text-muted-foreground">Loading history…</p>;
+  const where = source.kind === "account" ? "your account" : "this browser";
+
   async function onDelete(id: string) {
-    const result = await deleteHistory(id);
+    if (!source) return;
+    const result = await source.remove(id);
     if (result.ok) load();
     else setState({ status: "unavailable" });
   }
 
   async function onClear() {
-    if (!window.confirm("Clear all saved analyses from this browser? This can't be undone.")) return;
-    const result = await clearHistory();
+    if (!source || !window.confirm(`Clear all saved analyses from ${where}? This can't be undone.`)) return;
+    const result = await source.clear();
     if (result.ok) load();
     else setState({ status: "unavailable" });
   }
 
-  if (state.status === "loading") return <p className="text-sm text-muted-foreground">Loading history…</p>;
-  if (state.status === "unavailable") return <HistoryUnavailable />;
+  if (state.status === "unavailable") return <HistoryUnavailable source={source.kind} />;
   if (state.entries.length === 0) {
     return (
       <HistoryMessage icon={History} title="No saved analyses yet">
@@ -113,7 +118,11 @@ export function HistoryList() {
         })}
       </ul>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-muted-foreground">Saved only in this browser. Clearing site data removes it.</p>
+        <p className="text-xs text-muted-foreground">
+          {source.kind === "account"
+            ? "Saved to your account. Only you can see these."
+            : "Saved only in this browser. Clearing site data removes it."}
+        </p>
         <Button type="button" variant="ghost" size="sm" onClick={() => void onClear()}>
           Clear history
         </Button>

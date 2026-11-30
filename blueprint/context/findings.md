@@ -69,4 +69,20 @@
 **Found:** 2026-11-28 by /audit independent (scope: current; lens: quality)
 **Why it matters:** The Safe return URL section says "Reject `//` followed by U+2026". `blueprint/context/coding-standards.md:175-180` (Writing) covers specs and says to avoid the ellipsis character. It is cosmetic drift in the doc `/complete` archives.
 **Suggested fix:** Replace the character with three periods or write `//host`, through the normal spec-revision path. That changes the spec hash, so it needs a new review request. No current requirement is lost.
+**Resolution:** Re-examined 2026-11-30 by /audit independent (scope: current): the custom-forms fix spec has been archived, and the live `current-feature.md` is now the 26b Private Workspace spec, which contains no ellipsis character. Archives are history and are not rewritten, so the spec-revision fix no longer applies; the user can accept it or mark it resolved. Remains open.
+
+### F-20 [P2] open - Account history actions can reject, leaving History stuck on its loading state
+
+**File:** components/history/useHistorySource.ts:24
+**Found:** 2026-11-30 by /audit independent (scope: current; lens: quality, tests)
+**Why it matters:** `HistoryList` (`components/history/HistoryList.tsx:39,51,58`), `SavedReport` (`SavedReport.tsx:35`) and `SiteTrend` (`SiteTrend.tsx:170`) call `source.list/get/remove/clear` with `.then` or `await` and no `catch`, because they rely on the `StoreResult` contract that `lib/report/history-store.ts` guarantees ("every call resolves to a result instead of throwing"). The `ACCOUNT` source passes the server actions straight through, and a server action call can reject: a network failure or offline tab, a stale action id after a new Vercel deployment, or `auth()` throwing, since `asUser` calls it outside its `try` (`app/history/actions.ts:13`). In those cases the page stays on "Loading history" (or "Loading saved analysis", "Loading trend") forever with an unhandled rejection, and Delete or Clear throws from the click handler, instead of showing the existing "unavailable" state the spec promises for account failures. Database errors themselves are handled correctly.
+**Suggested fix:** Wrap the four account functions in `useHistorySource.ts` so a rejection resolves to `{ ok: false }` (for example `const safe = (fn) => (...args) => fn(...args).catch(() => ({ ok: false }))`), and move `await auth()` inside the `try` in `asUser`. Add a Vitest case where `auth` rejects. No current requirement is lost.
+**Resolution:**
+
+### F-21 [P3] open - The server-side save path and the signed-in browser-save skip have no automated test
+
+**File:** lib/workspace/save-report.ts:14
+**Found:** 2026-11-30 by /audit independent (scope: current; lens: tests)
+**Why it matters:** `saveReportToAccount` carries three contracts from the spec: signed out it writes nothing, signed in it defers the save with `after()`, and a failure is logged with only the error code (no user id, URL or connection string). `SaveToHistory` must skip IndexedDB while signed in and wait for `isLoaded`. None of these has a Vitest case; they rely on the one-time browser verification. The equivalent logging and signed-out contracts for the server actions are covered in `app/history/actions.test.ts`, so a regression in the save path (for example logging `error.message`) would go unnoticed. The spec's Testing list did not require these, so this is a follow-up, not a gap against the spec.
+**Suggested fix:** Add `lib/workspace/save-report.test.ts` with `auth`, `connection`, `after` and `saveAnalysis` mocked: signed out (no `after`), signed in (`saveAnalysis` called with the session user), and a rejected save whose log contains the code but not the user id or a `postgres://` string. No current requirement is lost.
 **Resolution:**

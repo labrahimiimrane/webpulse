@@ -10,12 +10,12 @@ import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { formatAnalysisDate } from "@/lib/report/format";
 import type { HistoryEntry } from "@/lib/report/history";
-import { listHistory } from "@/lib/report/history-store";
 import { formatMetricValue, METRIC_INFO, METRIC_ORDER, type MetricKey } from "@/lib/report/metrics";
 import { CATEGORY_LABEL, CATEGORY_ORDER, type CategoryKey } from "@/lib/report/scores";
 import { buildTrend, summarizeTrend, type Change, type TrendRow } from "@/lib/report/trends";
 import { buildReportHref, type Strategy } from "@/lib/website-url";
 import { HistoryMessage, HistoryUnavailable } from "./HistoryStates";
+import { useHistorySource } from "./useHistorySource";
 
 type State = { status: "loading" } | { status: "unavailable" } | { status: "ready"; runs: HistoryEntry[] };
 
@@ -159,13 +159,15 @@ function RunsTable({ rows, url }: { rows: TrendRow[]; url: string }) {
   );
 }
 
-/** Performance over time for one website + device, from runs saved in this browser. */
+/** Performance over time for one website + device, from saved runs (account or this browser). */
 export function SiteTrend({ url, strategy }: { url: string; strategy: Strategy }) {
+  const source = useHistorySource();
   const [state, setState] = useState<State>({ status: "loading" });
 
   useEffect(() => {
+    if (!source) return;
     let cancelled = false;
-    void listHistory().then((result) => {
+    void source.list().then((result) => {
       if (cancelled) return;
       if (!result.ok) setState({ status: "unavailable" });
       else setState({ status: "ready", runs: result.value.filter((e) => e.url === url && e.strategy === strategy) });
@@ -173,10 +175,10 @@ export function SiteTrend({ url, strategy }: { url: string; strategy: Strategy }
     return () => {
       cancelled = true;
     };
-  }, [url, strategy]);
+  }, [url, strategy, source]);
 
-  if (state.status === "loading") return <p className="text-sm text-muted-foreground">Loading trend…</p>;
-  if (state.status === "unavailable") return <HistoryUnavailable />;
+  if (!source || state.status === "loading") return <p className="text-sm text-muted-foreground">Loading trend…</p>;
+  if (state.status === "unavailable") return <HistoryUnavailable source={source.kind} />;
 
   const rows = buildTrend(state.runs);
   if (rows.length === 0) {

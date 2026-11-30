@@ -1,0 +1,36 @@
+// Account workspace storage (feature 26b). The connection URL comes from
+// prisma.config.ts (CLI) and lib/workspace/db.ts (runtime), never from this file.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/workspace/generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Strategy {
+  mobile
+  desktop
+}
+
+/// One saved analysis owned by a Clerk user. Rows are only ever read or written
+/// with the signed-in user's id from the server session.
+model SavedAnalysis {
+  id          String   @id @default(uuid()) @db.Uuid
+  clerkUserId String
+  /// Normalized by parseWebsiteUrl.
+  url         String
+  strategy    Strategy
+  /// PSI lighthouseResult.fetchTime, stored verbatim so it matches the snapshot exactly.
+  analyzedAt  String
+  savedAt     DateTime @default(now())
+  /// toHistorySnapshot(psi): the full saved report.
+  snapshot    Json
+  /// toSummarySnapshot(snapshot): scores and lab metrics for lists and trends.
+  summary     Json
+
+  @@unique([clerkUserId, url, strategy, analyzedAt])
+  @@index([clerkUserId, savedAt(sort: Desc)])
+}

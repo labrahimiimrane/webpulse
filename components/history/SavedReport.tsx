@@ -7,8 +7,8 @@ import { ReportView } from "@/components/report/ReportView";
 import { Card } from "@/components/ui/card";
 import { formatAnalysisDate } from "@/lib/report/format";
 import type { HistoryEntry } from "@/lib/report/history";
-import { getHistoryEntry } from "@/lib/report/history-store";
 import { HistoryMessage, HistoryUnavailable } from "./HistoryStates";
+import { useHistorySource } from "./useHistorySource";
 
 type State = { status: "loading" } | { status: "unavailable" } | { status: "missing" } | { status: "ready"; entry: HistoryEntry };
 
@@ -26,11 +26,13 @@ function BackToHistory() {
 
 /** One saved analysis, rendered from its stored snapshot. Makes no PageSpeed call. Keyed by id by its parent. */
 export function SavedReport({ id }: { id: string }) {
+  const source = useHistorySource();
   const [state, setState] = useState<State>({ status: "loading" });
 
   useEffect(() => {
+    if (!source) return;
     let cancelled = false;
-    void getHistoryEntry(id).then((result) => {
+    void source.get(id).then((result) => {
       if (cancelled) return;
       if (!result.ok) setState({ status: "unavailable" });
       else if (!result.value) setState({ status: "missing" });
@@ -39,18 +41,24 @@ export function SavedReport({ id }: { id: string }) {
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, source]);
 
-  if (state.status === "loading") {
+  if (!source || state.status === "loading") {
     return <p className="text-sm text-muted-foreground">Loading saved analysis…</p>;
   }
-  if (state.status === "unavailable") return <HistoryUnavailable />;
+  if (state.status === "unavailable") return <HistoryUnavailable source={source.kind} />;
   if (state.status === "missing") {
     return (
       <div className="grid gap-4">
-        <HistoryMessage icon={SearchX} title="This saved analysis isn't in this browser's history">
-          It may have been deleted, or it was saved in another browser.
-        </HistoryMessage>
+        {source.kind === "account" ? (
+          <HistoryMessage icon={SearchX} title="This saved analysis isn't in your account">
+            It may have been deleted, or the link is from someone else&apos;s history.
+          </HistoryMessage>
+        ) : (
+          <HistoryMessage icon={SearchX} title="This saved analysis isn't in this browser's history">
+            It may have been deleted, or it was saved in another browser.
+          </HistoryMessage>
+        )}
         <BackToHistory />
       </div>
     );

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Container } from "@/components/layout/Container";
 import { HistoryView } from "@/components/history/HistoryView";
 
-// Saved analyses live only in this browser (IndexedDB), so everything below renders on the client.
+// Saved analyses come from the account (signed in) or this browser (IndexedDB), so everything below renders on the client.
 export const metadata: Metadata = { title: "History", robots: { index: false, follow: false } };
 
 export default function HistoryPage() {

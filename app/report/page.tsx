@@ -13,6 +13,7 @@ import { SaveToHistory } from "@/components/report/SaveToHistory";
 import { getPageSpeedReport } from "@/lib/pagespeed/cached";
 import { getErrorCopy } from "@/lib/pagespeed/error-copy";
 import { toHistorySnapshot } from "@/lib/report/history";
+import { saveReportToAccount } from "@/lib/workspace/save-report";
 import { reportTitle } from "@/lib/seo";
 import { parseStrategy, parseWebsiteUrl } from "@/lib/website-url";
 
@@ -61,10 +62,14 @@ async function ReportResult({ searchParams }: { searchParams: SearchParams }) {
     );
   }
 
+  const snapshot = toHistorySnapshot(result.data);
+  await saveReportToAccount({ url: parsed.url, strategy, snapshot });
+
   return (
     <>
       <RecordAnalysis url={parsed.url} strategy={strategy} analyzedAt={result.data.lighthouseResult.fetchTime} />
-      <SaveToHistory url={parsed.url} strategy={strategy} snapshot={toHistorySnapshot(result.data)} />
+      {/* Signed out, this browser keeps the history; signed in, the account does (saved above). */}
+      <SaveToHistory url={parsed.url} strategy={strategy} snapshot={snapshot} />
       <ReportView data={result.data} url={parsed.url} strategy={strategy} />
     </>
   );

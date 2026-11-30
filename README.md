@@ -35,6 +35,7 @@ npm run dev                  # http://localhost:3000
 | `PAGESPEED_API_KEY` | Yes | Server-only. Never sent to the browser or written to logs. |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Yes (build) | Clerk publishable key. Public by design. |
 | `CLERK_SECRET_KEY` | Yes (build) | Clerk secret key. Server-only. |
+| `DATABASE_URL` | Yes (signed-in saving) | Postgres connection string (Neon). Server-only, never logged. Without it, reports still work but signed-in users' history shows as unavailable. |
 
 The quickest way to create the key is the **Get a Key** button on
 [Google's PageSpeed Insights get-started page](https://developers.google.com/speed/docs/insights/v5/get-started):
@@ -56,18 +57,33 @@ signed out, and only `/account` needs a session. Create an application in the
 [Clerk Dashboard](https://dashboard.clerk.com/), then copy its publishable and
 secret keys from **API keys** into `.env.local`. The build fails without them.
 
+**Database (Postgres + Prisma).** Signed-in users' analyses are saved to Postgres
+(the newest 50 per account); signed out, History stays in the browser. Put a
+Postgres connection string (for example from [Neon](https://neon.tech/)) in
+`.env.local` as `DATABASE_URL`, then create the table:
+
+```bash
+npx prisma migrate deploy   # applies prisma/migrations to DATABASE_URL
+```
+
+`npm install` runs `prisma generate` automatically. After changing
+`prisma/schema.prisma`, create a migration with `npx prisma migrate dev --name <change>`.
+
 ## Deploy to Vercel
 
 1. Import the repository in Vercel. The Next.js preset works as is: build
    command `npm run build`, default output.
 2. Under **Settings → Environment Variables**, add `PAGESPEED_API_KEY`,
-   `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` for **Production**
+   `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` and `DATABASE_URL` for **Production**
    (and Preview if you use preview deployments). Use keys from a Clerk
    **production** instance for Production. Add them **before** pushing a
    commit that Vercel deploys, or that build fails.
-3. **Redeploy** after adding or changing any variable. Existing deployments
+3. Apply database migrations to the production database with
+   `npx prisma migrate deploy` (with `DATABASE_URL` pointing at it) before
+   deploying a commit that adds one.
+4. **Redeploy** after adding or changing any variable. Existing deployments
    keep the values they were built with.
-4. The site URL used in metadata, `robots.txt` and the sitemap comes from
+5. The site URL used in metadata, `robots.txt` and the sitemap comes from
    Vercel's `VERCEL_PROJECT_PRODUCTION_URL` automatically, and it follows a
    custom domain once you add one. No extra variable is needed.
 
@@ -93,6 +109,7 @@ secret keys from **API keys** into `.env.local`. The build fails without them.
 | --- | --- | --- |
 | Vercel build fails with a missing Clerk publishable key | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` or `CLERK_SECRET_KEY` isn't set for that Vercel environment | Add both Clerk keys under Settings → Environment Variables, then redeploy |
 | Analysis is temporarily unavailable | `PAGESPEED_API_KEY` is missing, invalid (log shows `status: 400`), or not allowed to use PageSpeed (log shows `status: 403`: the API isn't enabled in the key's project, the key's API restrictions exclude it, or an org policy or billing blocks it) | Check the key is an API key starting with `AIza` (not an OAuth client secret) for a project with the **PageSpeed Insights API** enabled and no application restrictions. If in doubt, create a fresh one with **Get a Key** (see [Environment](#environment)). Set it for the right Vercel environment, then redeploy |
+| Your saved analyses couldn't be loaded (signed in) | `DATABASE_URL` is missing or wrong for that environment, the database is unreachable, or migrations weren't applied (the log shows `Account history request failed` with a Prisma code such as `P1001` or `P2021`) | Set `DATABASE_URL` for that Vercel environment, run `npx prisma migrate deploy` against it, then redeploy |
 | Too many analyses right now | The PageSpeed quota for the key is used up (HTTP 429) | Wait, or raise the quota in Google Cloud Console |
 | The analysis took too long | Google didn't finish within 60 s | Retry, or try the other device |
 | We couldn't load this page | Google couldn't load the analyzed site | Check the site is public and loads in a browser |
