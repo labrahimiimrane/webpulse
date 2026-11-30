@@ -110,3 +110,19 @@
 **Why it matters:** The spec (lines 78 and 234-236) says each project action returns `{ ok: true } | { ok: false; field?; message }`. The shipped form actions (`app/projects/actions.ts:12-15`) take `(previous, formData)` for `useActionState` and return `{ status: "idle" | "done" | "error", field?, message }`, and `deleteProject` and `removeProjectSite` (lines 59 and 97) return `{ ok: boolean }` with no message. A signed-out create also reuses the "This project isn't in your account." message. Behavior matches the spec's intent, and the Implementation notes record other deviations but not this one, so the archived spec will misstate the contract (the same drift as F-26).
 **Suggested fix:** Through the normal spec-revision path, record the shipped signatures and return shapes in Data / contracts, or have the user accept the drift. A spec edit changes the spec hash and needs a new review request. No current requirement is lost.
 **Resolution:**
+
+### F-29 [P2] unverified - Production `/shared/<token>` shell carries no noindex or no-referrer tags; they arrive only in the streamed resume
+
+**File:** app/shared/[token]/page.tsx:18
+**Found:** 2026-11-30 by /audit independent (scope: current; lenses: security, quality)
+**Why it matters:** `npm run build` prerenders a static shell for `/shared/[token]` (`.next/server/app/shared/[token].html`, `.meta` status 200) that contains no `<title>`, no `<meta name="robots">` and no `<meta name="referrer">`, because Cache Components defers metadata for a dynamic-param route to the request-time resume (the same happens for `/projects/[id]`, while static `/history` and `/account` shells carry their noindex tags). The spec's noindex and no-referrer guarantees were verified only in the dev browser, and the Implementation notes already accept HTTP 200 for unavailable links, so noindex is the only signal keeping unavailable or valid shared pages out of search indexes. Whether the production response places these tags in `<head>` (or at all for bots) was not observed. Mitigations already present: `robots.txt` disallows `/shared`, and the browser default `strict-origin-when-cross-origin` policy strips the token path from cross-origin Referer headers.
+**Suggested fix:** Verify a real `/shared/<token>` response under `next start`, or make both guarantees independent of streaming by returning `X-Robots-Tag: noindex, nofollow` and `Referrer-Policy: no-referrer` for `/shared/:path*` from `headers()` in `next.config.ts`. Keep the metadata export. No current requirement is lost.
+**Resolution:**
+
+### F-30 [P3] open - Spec places `newShareToken()` in the client-safe module, but it ships in the server-only data layer
+
+**File:** blueprint/context/current-feature.md:136
+**Found:** 2026-11-30 by /audit independent (scope: current; lens: quality)
+**Why it matters:** Build step 2 lists `newShareToken()` in `lib/workspace/share-view.ts`, but it is defined in `lib/workspace/shares.ts:13` (`server-only`, `node:crypto`). The shipped placement is the safer one, since tokens are generated only on the server, but the Implementation notes record other deviations and not this one, so the archived spec misstates where the capability token is minted (the same drift pattern as F-26 and F-28).
+**Suggested fix:** Through the normal spec-revision path, add one Implementation note that `newShareToken()` lives in `shares.ts`, or have the user accept the drift. A spec edit changes the spec hash and needs a new review request. No current requirement is lost.
+**Resolution:**

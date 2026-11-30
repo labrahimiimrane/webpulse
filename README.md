@@ -77,6 +77,12 @@ account's history (manual and automatic runs), with links to the saved report,
 its trend and a fresh analysis. It makes no PageSpeed calls on its own. Deleting
 a project removes its website list only; saved analyses and monitors stay.
 
+**Shareable reports.** Signed-in users can share a saved report from History with
+**Share**. The link (`/shared/<token>`, a 256-bit random token) shows a read-only
+copy of that report to anyone who has it for 30 days, never shows who shared it,
+makes no PageSpeed calls, and is hidden from search engines. Each account can have
+20 active links; copy or revoke them on `/account`.
+
 **Monitoring (Vercel Cron).** Signed-in users can monitor up to 3 websites from
 `/account`. `vercel.json` schedules `GET /api/cron/monitor` once a day at 06:00
 UTC (Vercel's Hobby plan allows at most one run a day). The route only runs with

@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { formatAnalysisDate } from "@/lib/report/format";
 import type { HistoryEntry } from "@/lib/report/history";
 import { HistoryMessage, HistoryUnavailable } from "./HistoryStates";
+import { ShareReportButton } from "./ShareReportButton";
 import { useHistorySource } from "./useHistorySource";
 
 type State = { status: "loading" } | { status: "unavailable" } | { status: "missing" } | { status: "ready"; entry: HistoryEntry };
@@ -70,6 +71,12 @@ export function SavedReport({ id }: { id: string }) {
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <BackToHistory />
       </div>
+      {/* Only account analyses exist on the server, so only they can be shared. */}
+      {source.kind === "account" && (
+        <div className="mb-5">
+          <ShareReportButton analysisId={entry.id} />
+        </div>
+      )}
       <Card className="mb-5 flex-row items-start gap-3 bg-muted p-4 text-sm ring-0">
         <Archive className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <p>

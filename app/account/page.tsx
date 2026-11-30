@@ -4,6 +4,7 @@ import Link from "next/link";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { Container } from "@/components/layout/Container";
 import { MonitorsSection } from "@/components/account/MonitorsSection";
+import { SharedLinksSection } from "@/components/account/SharedLinksSection";
 import { Card } from "@/components/ui/card";
 import { formatAnalysisDate } from "@/lib/report/format";
 
@@ -46,6 +47,12 @@ async function AccountMonitors() {
   return <MonitorsSection userId={userId} />;
 }
 
+async function AccountSharedLinks() {
+  const { userId } = await auth();
+  if (!userId) return null;
+  return <SharedLinksSection userId={userId} />;
+}
+
 export default function AccountPage() {
   return (
     <Container className="max-w-2xl py-8 sm:py-12">
@@ -55,6 +62,11 @@ export default function AccountPage() {
       <div className="mt-6">
         <Suspense fallback={<p className="text-sm text-muted-foreground">Loading monitored websites</p>}>
           <AccountMonitors />
+        </Suspense>
+      </div>
+      <div className="mt-6">
+        <Suspense fallback={<p className="text-sm text-muted-foreground">Loading shared links</p>}>
+          <AccountSharedLinks />
         </Suspense>
       </div>
     </Container>

@@ -89,3 +89,21 @@ model ProjectSite {
 
   @@unique([projectId, url])
 }
+
+/// A read-only link to one saved analysis (feature 25). The snapshot is copied at share time,
+/// so the link never depends on History; it expires after 30 days or when revoked (deleted).
+model SharedReport {
+  id          String   @id @default(uuid()) @db.Uuid
+  /// 43-character base64url, 32 random bytes; the capability in /shared/<token>.
+  token       String   @unique
+  clerkUserId String
+  url         String
+  strategy    Strategy
+  analyzedAt  String
+  /// Copy of the saved analysis snapshot at share time.
+  snapshot    Json
+  createdAt   DateTime @default(now())
+  expiresAt   DateTime
+
+  @@index([clerkUserId, expiresAt])
+}
