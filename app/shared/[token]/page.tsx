@@ -8,9 +8,8 @@ import { Container } from "@/components/layout/Container";
 import { ReportView } from "@/components/report/ReportView";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { psiResponseSchema } from "@/lib/pagespeed/schema";
 import { formatAnalysisDate } from "@/lib/report/format";
-import { parseWebsiteUrl } from "@/lib/website-url";
+import { parseSharedReport } from "@/lib/workspace/share-view";
 import { getActiveShare } from "@/lib/workspace/shares";
 import { errorCode } from "@/lib/utils";
 
@@ -41,9 +40,8 @@ async function SharedReport({ params }: { params: Promise<{ token: string }> }) 
   }
   if (!share) notFound();
 
-  const snapshot = psiResponseSchema.safeParse(share.snapshot);
-  const url = parseWebsiteUrl(share.url);
-  if (!snapshot.success || !url.ok || snapshot.data.lighthouseResult.fetchTime !== share.analyzedAt) notFound();
+  const report = parseSharedReport(share);
+  if (!report) notFound();
 
   return (
     <>
@@ -63,7 +61,7 @@ async function SharedReport({ params }: { params: Promise<{ token: string }> }) 
           </Link>
         </Button>
       </Card>
-      <ReportView data={snapshot.data} url={url.url} strategy={share.strategy} variant="saved" />
+      <ReportView data={report.snapshot} url={report.url} strategy={share.strategy} variant="saved" />
     </>
   );
 }
