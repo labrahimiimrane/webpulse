@@ -19,7 +19,9 @@ export type RunMonitorsDeps = {
     monitor: Pick<DueMonitor, "id" | "clerkUserId">,
     outcome: { ok: true } | { ok: false; kind: PageSpeedErrorKind },
     at: Date,
-  ) => Promise<void>;
+  ) => Promise<boolean>;
+  /** Removes a just-saved run whose monitor turned out to be gone (removed, or account deleted). */
+  discard: (clerkUserId: string, url: string, strategy: Strategy, analyzedAt: string) => Promise<void>;
   toSnapshot: (psi: PsiResponse) => PsiResponse;
   /** Milliseconds since the epoch; injected so tests control time. */
   now: () => number;
@@ -49,7 +51,9 @@ export type RunSummary = {
 /**
  * Runs the due monitors a few at a time. Each success is saved as a `monitor` run; each
  * failure records only the PageSpeed error kind. If the save itself fails, the monitor is
- * left due (no recordRun), so the next run retries it.
+ * left due (no recordRun), so the next run retries it. If recordRun finds the monitor gone
+ * (removed, or its account deleted while the check ran), the saved run is discarded again so
+ * nothing is left behind for an account that no longer exists.
  */
 export async function runDueMonitors(deps: RunMonitorsDeps, options: RunMonitorsOptions): Promise<RunSummary> {
   const start = deps.now();
@@ -76,8 +80,11 @@ export async function runDueMonitors(deps: RunMonitorsDeps, options: RunMonitors
       try {
         const snapshot = deps.toSnapshot(result.data);
         await deps.save(monitor.clerkUserId, { url: monitor.url, strategy: monitor.strategy, snapshot }, "monitor");
-        await deps.record(monitor, { ok: true }, at);
-        summary.saved += 1;
+        if (await deps.record(monitor, { ok: true }, at)) {
+          summary.saved += 1;
+        } else {
+          await deps.discard(monitor.clerkUserId, monitor.url, monitor.strategy, snapshot.lighthouseResult.fetchTime);
+        }
       } catch {
         summary.failed += 1;
       }

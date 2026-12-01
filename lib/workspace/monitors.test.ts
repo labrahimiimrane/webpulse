@@ -112,8 +112,9 @@ describe("recordRun", () => {
   const at = new Date("2026-11-30T06:01:00.000Z");
   const monitor = { id: "m1", clerkUserId: USER };
 
-  it("records a successful check and clears the old error", async () => {
-    await recordRun(monitor, { ok: true }, at);
+  it("records a successful check, clears the old error and reports that the monitor exists", async () => {
+    db.monitor.updateMany.mockResolvedValueOnce({ count: 1 });
+    expect(await recordRun(monitor, { ok: true }, at)).toBe(true);
     expect(db.monitor.updateMany).toHaveBeenCalledWith({
       where: { id: "m1", clerkUserId: USER },
       data: { lastRunAt: at, lastStatus: "ok", lastErrorKind: null },
@@ -121,7 +122,15 @@ describe("recordRun", () => {
   });
 
   it("records a failed check with only the error kind", async () => {
+    db.monitor.updateMany.mockResolvedValueOnce({ count: 1 });
     await recordRun(monitor, { ok: false, kind: "timeout" }, at);
     expect(db.monitor.updateMany.mock.calls[0][0].data).toEqual({ lastRunAt: at, lastStatus: "failed", lastErrorKind: "timeout" });
+  });
+});
+
+describe("recordRun when the monitor is gone", () => {
+  it("returns false when no row was updated (monitor removed or account deleted)", async () => {
+    db.monitor.updateMany.mockResolvedValueOnce({ count: 0 });
+    expect(await recordRun({ id: "m1", clerkUserId: USER }, { ok: true }, new Date())).toBe(false);
   });
 });

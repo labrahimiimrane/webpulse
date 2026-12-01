@@ -14,6 +14,7 @@ const {
   MONITOR_RUNS_KEPT,
   clearAnalyses,
   deleteAnalysis,
+  deleteMonitorRun,
   getAnalysis,
   isAnalysisId,
   listAnalyses,
@@ -175,5 +176,14 @@ describe("reads and deletes", () => {
     expect(db.savedAnalysis.deleteMany).toHaveBeenCalledTimes(1);
     await clearAnalyses(USER);
     expect(db.savedAnalysis.deleteMany).toHaveBeenLastCalledWith({ where: { clerkUserId: USER } });
+  });
+});
+
+describe("deleteMonitorRun", () => {
+  it("deletes only that user's monitor run for the exact website, device and fetch time", async () => {
+    await deleteMonitorRun(USER, "https://a.com/", "mobile", FETCH);
+    expect(db.savedAnalysis.deleteMany).toHaveBeenCalledWith({
+      where: { clerkUserId: USER, url: "https://a.com/", strategy: "mobile", analyzedAt: FETCH, source: "monitor" },
+    });
   });
 });

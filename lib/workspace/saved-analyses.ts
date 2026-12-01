@@ -169,6 +169,14 @@ export async function deleteAnalysis(clerkUserId: string, id: string): Promise<v
   await getDb().savedAnalysis.deleteMany({ where: { id, clerkUserId } });
 }
 
+/**
+ * Deletes one monitor run by its identity (user, website, device and PSI fetch time). Used when a
+ * scheduled check finishes after its monitor was removed or its account deleted.
+ */
+export async function deleteMonitorRun(clerkUserId: string, url: string, strategy: Strategy, analyzedAt: string): Promise<void> {
+  await getDb().savedAnalysis.deleteMany({ where: { clerkUserId, url, strategy, analyzedAt, source: "monitor" } });
+}
+
 export async function clearAnalyses(clerkUserId: string): Promise<void> {
   await getDb().savedAnalysis.deleteMany({ where: { clerkUserId } });
 }

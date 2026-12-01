@@ -86,16 +86,20 @@ export async function listDueMonitors(now: Date, limit: number): Promise<DueMoni
   });
 }
 
-/** Records the outcome of one scheduled check. Only the PageSpeed error kind is stored, never a message. */
+/**
+ * Records the outcome of one scheduled check. Only the PageSpeed error kind is stored, never a
+ * message. Returns false when the monitor no longer exists (removed, or its account deleted).
+ */
 export async function recordRun(
   monitor: Pick<DueMonitor, "id" | "clerkUserId">,
   outcome: { ok: true } | { ok: false; kind: PageSpeedErrorKind },
   at: Date,
-): Promise<void> {
-  await getDb().monitor.updateMany({
+): Promise<boolean> {
+  const { count } = await getDb().monitor.updateMany({
     where: { id: monitor.id, clerkUserId: monitor.clerkUserId },
     data: outcome.ok
       ? { lastRunAt: at, lastStatus: "ok", lastErrorKind: null }
       : { lastRunAt: at, lastStatus: "failed", lastErrorKind: outcome.kind },
   });
+  return count > 0;
 }

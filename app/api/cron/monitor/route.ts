@@ -3,7 +3,7 @@ import { toHistorySnapshot } from "@/lib/report/history";
 import { isAuthorized } from "@/lib/workspace/cron-auth";
 import { listDueMonitors, recordRun } from "@/lib/workspace/monitors";
 import { runDueMonitors } from "@/lib/workspace/run-monitors";
-import { saveAnalysis } from "@/lib/workspace/saved-analyses";
+import { deleteMonitorRun, saveAnalysis } from "@/lib/workspace/saved-analyses";
 
 // Vercel Cron calls this once a day (vercel.json). One PageSpeed check can take up to 60 s,
 // so new checks stop starting well before the function's limit.
@@ -26,6 +26,7 @@ export async function GET(request: Request): Promise<Response> {
       analyze: (url, strategy) => runPageSpeed(url, strategy),
       save: saveAnalysis,
       record: recordRun,
+      discard: deleteMonitorRun,
       toSnapshot: toHistorySnapshot,
       now: () => Date.now(),
     },

@@ -19,7 +19,8 @@ function deps(overrides: Partial<RunMonitorsDeps> = {}) {
     listDue: vi.fn(async () => monitors(3)),
     analyze: vi.fn(async () => ok),
     save: vi.fn(async () => {}),
-    record: vi.fn(async () => {}),
+    record: vi.fn(async () => true),
+    discard: vi.fn(async () => {}),
     toSnapshot: vi.fn((p) => p),
     now: () => clock,
   };
@@ -71,6 +72,39 @@ describe("runDueMonitors", () => {
     const summary = await runDueMonitors(d, { budgetMs: 60_000, concurrency: 1 });
     expect(summary).toMatchObject({ checked: 3, saved: 2, failed: 1 });
     expect(d.record).not.toHaveBeenCalledWith(expect.objectContaining({ id: "m0" }), expect.anything(), expect.anything());
+  });
+
+  it("discards the saved run when its monitor is gone by the time it is recorded", async () => {
+    const record = vi.fn(async (m: { id: string }) => m.id !== "m1");
+    const { d } = deps({ record });
+    const summary = await runDueMonitors(d, { budgetMs: 60_000, concurrency: 1 });
+    expect(summary).toEqual({ checked: 3, saved: 2, failed: 0, skipped: 0, stoppedEarly: false });
+    expect(d.discard).toHaveBeenCalledTimes(1);
+    expect(d.discard).toHaveBeenCalledWith("user_1", "https://s1.com/", "mobile", psi.lighthouseResult.fetchTime);
+  });
+
+  it("never discards when every monitor still exists", async () => {
+    const { d } = deps();
+    expect(await runDueMonitors(d, { budgetMs: 60_000 })).toMatchObject({ saved: 3, failed: 0 });
+    expect(d.discard).not.toHaveBeenCalled();
+  });
+
+  it("counts a failed discard as a failed check", async () => {
+    const { d } = deps({
+      listDue: vi.fn(async () => monitors(1)),
+      record: vi.fn(async () => false),
+      discard: vi.fn(async () => {
+        throw new Error("db down");
+      }),
+    });
+    expect(await runDueMonitors(d, { budgetMs: 60_000 })).toEqual({ checked: 1, saved: 0, failed: 1, skipped: 0, stoppedEarly: false });
+  });
+
+  it("never discards on a failed check, even when the monitor is gone", async () => {
+    const { d } = deps({ listDue: vi.fn(async () => monitors(1)), analyze: vi.fn(async () => fail("timeout")), record: vi.fn(async () => false) });
+    expect(await runDueMonitors(d, { budgetMs: 60_000 })).toMatchObject({ saved: 0, failed: 1 });
+    expect(d.save).not.toHaveBeenCalled();
+    expect(d.discard).not.toHaveBeenCalled();
   });
 
   it("does nothing when no monitors are due", async () => {
