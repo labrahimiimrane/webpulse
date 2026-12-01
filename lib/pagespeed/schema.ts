@@ -38,5 +38,4 @@ export const psiResponseSchema = z.looseObject({
 });
 
 export type PsiResponse = z.infer<typeof psiResponseSchema>;
-export type PsiCategory = z.infer<typeof categorySchema>;
 export type PsiAudit = z.infer<typeof auditSchema>;

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useAuth } from "@clerk/nextjs";
 import type { PsiResponse } from "@/lib/pagespeed/schema";
-import { createHistoryEntry, historyKey } from "@/lib/report/history";
+import { createHistoryEntry, historyKey, shouldSaveToBrowser } from "@/lib/report/history";
 import { saveHistory } from "@/lib/report/history-store";
 import type { Strategy } from "@/lib/website-url";
 
@@ -17,13 +17,12 @@ export function SaveToHistory({ url, strategy, snapshot }: { url: string; strate
   const saved = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!isLoaded || isSignedIn) return;
     const entry = createHistoryEntry(
       { url, strategy, snapshot },
       { id: crypto.randomUUID(), savedAt: new Date().toISOString() },
     );
     const key = historyKey(entry);
-    if (saved.current === key) return;
+    if (!shouldSaveToBrowser({ isLoaded, isSignedIn }, key, saved.current)) return;
     saved.current = key;
     void saveHistory(entry);
   }, [isLoaded, isSignedIn, url, strategy, snapshot]);

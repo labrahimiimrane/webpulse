@@ -131,6 +131,18 @@ export function addHistoryEntry(list: HistoryEntry[], entry: HistoryEntry): Hist
 }
 
 /**
+ * Whether SaveToHistory may write this analysis to the browser: only once Clerk has loaded, only
+ * signed out (signed-in analyses go to the account and stay out of a shared browser), and once per key.
+ */
+export function shouldSaveToBrowser(
+  auth: { isLoaded: boolean; isSignedIn: boolean | undefined },
+  key: string,
+  lastSavedKey: string | null,
+): boolean {
+  return auth.isLoaded && !auth.isSignedIn && key !== lastSavedKey;
+}
+
+/**
  * The History list view: every manual analysis, plus only the newest automatic (monitor) run per
  * website and device. Trends keep using the full list. Input and output are newest first.
  */

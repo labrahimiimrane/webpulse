@@ -10,6 +10,7 @@ import {
   HISTORY_LIMIT,
   historyKey,
   parseHistoryEntry,
+  shouldSaveToBrowser,
   sortHistory,
   toHistorySnapshot,
   type HistoryEntry,
@@ -173,5 +174,25 @@ describe("collapseMonitorRuns", () => {
   it("returns browser-only lists unchanged", () => {
     const list = [entry(1), entry(2)];
     expect(collapseMonitorRuns(list)).toEqual(list);
+  });
+});
+
+describe("shouldSaveToBrowser", () => {
+  it("saves nothing until Clerk has loaded", () => {
+    expect(shouldSaveToBrowser({ isLoaded: false, isSignedIn: undefined }, "k", null)).toBe(false);
+    expect(shouldSaveToBrowser({ isLoaded: false, isSignedIn: false }, "k", null)).toBe(false);
+  });
+
+  it("saves nothing while signed in", () => {
+    expect(shouldSaveToBrowser({ isLoaded: true, isSignedIn: true }, "k", null)).toBe(false);
+  });
+
+  it("saves a new analysis when signed out", () => {
+    expect(shouldSaveToBrowser({ isLoaded: true, isSignedIn: false }, "k", null)).toBe(true);
+    expect(shouldSaveToBrowser({ isLoaded: true, isSignedIn: false }, "k2", "k")).toBe(true);
+  });
+
+  it("saves the same analysis only once", () => {
+    expect(shouldSaveToBrowser({ isLoaded: true, isSignedIn: false }, "k", "k")).toBe(false);
   });
 });
