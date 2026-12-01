@@ -154,6 +154,7 @@ npm run dev                  # http://localhost:3000
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Yes (build) | Clerk publishable key. Public by design. |
 | `CLERK_SECRET_KEY` | Yes (build) | Clerk secret key. Server-only. |
 | `CRON_SECRET` | Yes (monitoring) | Protects the daily monitoring job. Generate with `openssl rand -hex 32`. Server-only, never logged. Without it, the job refuses to run. |
+| `CLERK_WEBHOOK_SIGNING_SECRET` | Yes (account deletion) | Verifies the Clerk webhook that deletes a deleted account's data. Copy it from the endpoint in the Clerk Dashboard. Server-only, never logged. Without it, the webhook refuses every request. |
 | `DATABASE_URL` | Yes (signed-in saving) | Postgres connection string (Neon). Server-only, never logged. Without it, reports still work but signed-in users' history shows as unavailable. |
 
 **PageSpeed API key.** The quickest way to create the key is the **Get a Key**
@@ -221,13 +222,30 @@ curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/moni
 It answers with counts only, for example
 `{"checked":2,"saved":2,"failed":0,"skipped":0,"stoppedEarly":false}`.
 
+**Account deletion (Clerk webhook).** When someone deletes their account, Clerk
+calls `POST /api/webhooks/clerk` and WebPulse deletes everything that account
+owns: share links first (so they stop working at once), then monitors, saved
+analyses and projects. To set it up:
+
+1. In the [Clerk Dashboard](https://dashboard.clerk.com/), open **Webhooks**,
+   add the endpoint `https://<your domain>/api/webhooks/clerk` and subscribe it
+   to the `user.deleted` event.
+2. Copy the endpoint's signing secret (it starts with `whsec_`) into
+   `.env.local` and your Vercel environment as `CLERK_WEBHOOK_SIGNING_SECRET`,
+   then redeploy.
+
+The route checks Clerk's signature on every request and answers 400 when it
+doesn't match, 503 when the secret isn't set, and 500 when the database fails
+(Clerk then retries; deleting again is harmless). Its log line holds counts
+only, never the user id.
+
 ## Deploy to Vercel
 
 1. Import the repository in Vercel. The Next.js preset works as is: build
    command `npm run build`, default output.
 2. Under **Settings → Environment Variables**, add `PAGESPEED_API_KEY`,
-   `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `DATABASE_URL` and
-   `CRON_SECRET` for **Production** (and Preview if you use preview
+   `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `DATABASE_URL`,
+   `CRON_SECRET` and `CLERK_WEBHOOK_SIGNING_SECRET` for **Production** (and Preview if you use preview
    deployments). Use keys from a Clerk **production** instance for Production.
    Add them **before** pushing a commit that Vercel deploys, or that build
    fails.
