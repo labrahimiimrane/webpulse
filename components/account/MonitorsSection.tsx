@@ -1,15 +1,12 @@
 import { CircleAlert, CircleCheck, Clock } from "lucide-react";
 import { DeviceLabel } from "@/components/report/DeviceLabel";
 import { Card } from "@/components/ui/card";
-import type { PageSpeedErrorKind } from "@/lib/pagespeed/client";
-import { getErrorCopy } from "@/lib/pagespeed/error-copy";
+import { monitorFailureReason } from "@/lib/pagespeed/error-copy";
 import { formatAnalysisDate } from "@/lib/report/format";
 import { MONITOR_SITE_LIMIT } from "@/lib/report/history";
 import { listMonitors, type MonitorView } from "@/lib/workspace/monitors";
 import { AddMonitorForm } from "./AddMonitorForm";
 import { RemoveMonitorButton } from "./RemoveMonitorButton";
-
-const ERROR_KINDS = new Set<string>(["invalid_url", "not_configured", "timeout", "rate_limited", "unreachable", "upstream", "invalid_response"]);
 
 function LastCheck({ monitor }: { monitor: MonitorView }) {
   if (!monitor.lastRunAt || !monitor.lastStatus) {
@@ -29,10 +26,7 @@ function LastCheck({ monitor }: { monitor: MonitorView }) {
       </span>
     );
   }
-  const reason =
-    monitor.lastErrorKind && ERROR_KINDS.has(monitor.lastErrorKind)
-      ? getErrorCopy(monitor.lastErrorKind as PageSpeedErrorKind).title
-      : "The check didn't finish";
+  const reason = monitorFailureReason(monitor.lastErrorKind);
   return (
     <span className="inline-flex items-center gap-1 text-poor">
       <CircleAlert className="size-3.5" aria-hidden="true" />

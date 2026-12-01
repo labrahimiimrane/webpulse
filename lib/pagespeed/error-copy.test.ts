@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ERROR_COPY, getErrorCopy } from "./error-copy";
+import { ERROR_COPY, getErrorCopy, monitorFailureReason, UNKNOWN_FAILURE_REASON } from "./error-copy";
 import type { PageSpeedErrorKind } from "./client";
 
 const EXPECTED_RETRY: Record<PageSpeedErrorKind, boolean> = {
@@ -70,5 +70,20 @@ describe("getErrorCopy", () => {
         if (getErrorCopy(kind).retryable) expect(getErrorCopy(kind).hints?.length).toBeGreaterThan(0);
       }
     });
+  });
+});
+
+describe("monitorFailureReason", () => {
+  it("gives every known PageSpeed error kind its own title", () => {
+    for (const [kind, copy] of Object.entries(ERROR_COPY)) {
+      expect(monitorFailureReason(kind)).toBe(copy.title);
+      expect(monitorFailureReason(kind)).not.toBe(UNKNOWN_FAILURE_REASON);
+    }
+  });
+
+  it("falls back to the generic reason for unknown, missing or inherited values", () => {
+    for (const kind of ["quota", "", null, undefined, "constructor", "__proto__", "toString"]) {
+      expect(monitorFailureReason(kind)).toBe(UNKNOWN_FAILURE_REASON);
+    }
   });
 });

@@ -57,3 +57,14 @@ export const ERROR_COPY = {
 export function getErrorCopy(kind: PageSpeedErrorKind): ErrorCopy {
   return ERROR_COPY[kind];
 }
+
+/** Generic reason for a stored failure whose kind this version doesn't know. */
+export const UNKNOWN_FAILURE_REASON = "The check didn't finish";
+
+/**
+ * A short reason for a stored monitor failure. `kind` comes from the database, so it is checked
+ * against ERROR_COPY (the one list of kinds) instead of being trusted as a PageSpeedErrorKind.
+ */
+export function monitorFailureReason(kind: string | null | undefined): string {
+  return kind && Object.hasOwn(ERROR_COPY, kind) ? ERROR_COPY[kind as PageSpeedErrorKind].title : UNKNOWN_FAILURE_REASON;
+}

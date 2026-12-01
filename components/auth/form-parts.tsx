@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, type ComponentProps, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CircleAlert, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -55,6 +55,65 @@ export function useFocusFirstError(trigger: number) {
     target?.focus();
   }, [trigger]);
   return formRef;
+}
+
+/** What every Clerk custom-flow call resolves to. */
+export type AuthResult = { error: { longMessage?: string; message: string } | null };
+
+/** Shown when a call throws instead of returning an error (offline, blocked script). */
+export const AUTH_UNEXPECTED = "Something went wrong. Check your connection and try again.";
+
+/**
+ * Request state shared by the sign-in and sign-up forms: the last Clerk error, a form-level
+ * notice, the busy flag, and focus on the first error after each failure.
+ * - `attempt` runs one Clerk call, records its error, and resolves to whether it succeeded.
+ * - `guarded` wraps a submit: double submits are ignored, an unexpected throw shows
+ *   AUTH_UNEXPECTED, and the button stays busy when the work resolves `true` (navigating away).
+ * - `clear` resets the error and notice, for example on a step change.
+ */
+export function useAuthRequest(fetchStatus: "idle" | "fetching") {
+  const [lastError, setLastError] = useState<AuthResult["error"]>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  const [failures, setFailures] = useState(0);
+  const formRef = useFocusFirstError(failures);
+  const busy = pending || fetchStatus === "fetching";
+
+  function fail(message: string | null, error: AuthResult["error"] = null) {
+    setNotice(message);
+    setLastError(error);
+    setFailures((n) => n + 1);
+  }
+
+  function clear() {
+    setLastError(null);
+    setNotice(null);
+  }
+
+  async function attempt(action: () => Promise<AuthResult>): Promise<boolean> {
+    clear();
+    const { error } = await action();
+    if (error) {
+      fail(null, error);
+      return false;
+    }
+    return true;
+  }
+
+  async function guarded(work: () => Promise<boolean | void>) {
+    if (busy) return;
+    setPending(true);
+    let leaving = false;
+    try {
+      leaving = (await work()) === true;
+    } catch {
+      fail(AUTH_UNEXPECTED);
+    } finally {
+      if (!leaving) setPending(false);
+    }
+  }
+
+  return { busy, lastError, notice, formRef, fail, clear, attempt, guarded };
 }
 
 export function AuthCard({ title, description, children }: { title: string; description?: ReactNode; children: ReactNode }) {

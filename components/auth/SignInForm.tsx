@@ -16,17 +16,15 @@ import {
   StatusLine,
   SubmitButton,
   errorText,
+  useAuthRequest,
   useFinalizeNavigate,
-  useFocusFirstError,
   useReturnPath,
 } from "./form-parts";
 
 type Step = "credentials" | "device-code" | "reset-email" | "reset-code" | "reset-password";
-type Result = { error: { longMessage?: string; message: string } | null };
 
 const UNSUPPORTED =
   "This sign-in needs a step this form doesn't support yet. Contact support so we can help you sign in.";
-const UNEXPECTED = "Something went wrong. Check your connection and try again.";
 
 const TITLES: Record<Step, { title: string; description?: string }> = {
   credentials: { title: "Sign in to WebPulse", description: "Welcome back. Sign in to see your account." },
@@ -47,52 +45,13 @@ export function SignInForm() {
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [newPassword, setNewPassword] = useState("");
-  const [lastError, setLastError] = useState<Result["error"]>(null);
-  const [notice, setNotice] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
-  const [failures, setFailures] = useState(0);
-  const formRef = useFocusFirstError(failures);
-
-  const busy = pending || fetchStatus === "fetching";
-
-  function fail(message: string | null, error: Result["error"] = null) {
-    setNotice(message);
-    setLastError(error);
-    setFailures((n) => n + 1);
-  }
-
-  /** Runs one Clerk call and records its error. Resolves to whether it succeeded. */
-  async function attempt(action: () => Promise<Result>): Promise<boolean> {
-    setLastError(null);
-    setNotice(null);
-    const { error } = await action();
-    if (error) {
-      fail(null, error);
-      return false;
-    }
-    return true;
-  }
-
-  /** Wraps a submit so double submits are ignored and the button stays busy while we navigate away. */
-  async function guarded(work: () => Promise<boolean | void>) {
-    if (busy) return;
-    setPending(true);
-    let leaving = false;
-    try {
-      leaving = (await work()) === true;
-    } catch {
-      fail(UNEXPECTED);
-    } finally {
-      if (!leaving) setPending(false);
-    }
-  }
+  const { busy, lastError, notice, formRef, fail, clear, attempt, guarded } = useAuthRequest(fetchStatus);
 
   function goTo(next: Step, message: string | null = null) {
     setStep(next);
     setCode("");
-    setLastError(null);
-    setNotice(null);
+    clear();
     setStatus(message);
   }
 
