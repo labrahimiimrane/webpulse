@@ -46,3 +46,8 @@ next-env.d.ts
 
 # Playwright MCP browser logs and snapshots (local only, may hold personal browsing data)
 /.playwright-mcp/
+
+# Local-only workflow files (Blueprint specs, findings, history) and throwaway UI mockups.
+# Untracked on 2026-12-01; the files stay on disk.
+/blueprint/
+/prototypes/

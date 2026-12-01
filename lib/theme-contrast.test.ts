@@ -27,7 +27,9 @@ function tokens(text: string): Record<string, string> {
 }
 
 const light = tokens(block("\n:root {"));
-const dark = { ...light, ...tokens(block("@media screen and (prefers-color-scheme: dark) {")) };
+const darkChosen = tokens(block(':root[data-theme="dark"] {'));
+const darkFallback = tokens(block(":root:not([data-theme]) {"));
+const dark = { ...light, ...darkChosen };
 
 function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((i) => {
@@ -83,5 +85,12 @@ describe.each([
 
   it.each(GRAPHIC_PAIRS)("%s on %s is at least 3:1", (fg, bg) => {
     expect(contrast(theme[fg], theme[bg])).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe("dark theme blocks", () => {
+  it("keeps the no-JavaScript fallback identical to the chosen dark theme", () => {
+    expect(Object.keys(darkChosen).length).toBeGreaterThan(20);
+    expect(darkFallback).toEqual(darkChosen);
   });
 });

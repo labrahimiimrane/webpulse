@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Show, UserButton } from "@clerk/nextjs";
 import { FolderKanban, UserRound } from "lucide-react";
+import { ThemeToggle } from "./ThemeToggle";
 
 const SIGN_IN_LINK =
   "rounded-sm font-medium text-foreground transition-colors hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none";
@@ -17,6 +18,7 @@ const NAV_LINK =
 export function AuthControls() {
   return (
     <>
+      <ThemeToggle />
       <Show when="signed-out">
         <Link href="/sign-in" className={SIGN_IN_LINK}>
           Sign in

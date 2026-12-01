@@ -2,9 +2,22 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* Dark mode follows the OS setting on screen only, so printing and "Save as PDF" always
-   use the light theme; `dark:` utilities and the variables agree. */
-@custom-variant dark (@media screen and (prefers-color-scheme: dark));
+/* Dark mode is chosen with the header Theme menu (Light, Dark or System). An inline script in
+   app/layout.tsx sets <html data-theme="light|dark"> before paint. Without JavaScript there is no
+   data-theme, so the OS setting applies. Every dark rule is screen-only, so printing and
+   "Save as PDF" always use the light theme; `dark:` utilities and the variables agree. */
+@custom-variant dark {
+  @media screen {
+    &:where([data-theme="dark"], [data-theme="dark"] *) {
+      @slot;
+    }
+  }
+  @media screen and (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme]), :root:not([data-theme]) *) {
+      @slot;
+    }
+  }
+}
 
 @theme inline {
   --color-background: var(--background);
@@ -123,8 +136,66 @@
   --skeleton-shine: #f6f6f7;
 }
 
+/* Dark theme chosen in the Theme menu (or resolved from System by the inline script). */
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --background: #09090b;
+    --foreground: #f4f4f5;
+    --card: #111114;
+    --card-foreground: #f4f4f5;
+    --popover: #111114;
+    --popover-foreground: #f4f4f5;
+    --primary: #7c7cff;
+    --primary-foreground: #0b0b1a;
+    --secondary: #18181c;
+    --secondary-foreground: #f4f4f5;
+    --muted: #18181c;
+    --muted-foreground: #a1a1aa;
+    --accent: #1c1c3a;
+    --accent-foreground: #b4b4ff;
+    --destructive: #f87171;
+    --border: #26262b;
+    --input: #26262b;
+    --ring: #7c7cff;
+    --chart-1: #7c7cff;
+    --chart-2: #34d399;
+    --chart-3: #fbaa3c;
+    --chart-4: #f87171;
+    --chart-5: #22c3e6;
+    --sidebar: #111114;
+    --sidebar-foreground: #f4f4f5;
+    --sidebar-primary: #7c7cff;
+    --sidebar-primary-foreground: #0b0b1a;
+    --sidebar-accent: #1c1c3a;
+    --sidebar-accent-foreground: #b4b4ff;
+    --sidebar-border: #26262b;
+    --sidebar-ring: #7c7cff;
+
+    --faint: #63636b;
+    --good: #34d399;
+    --good-soft: #0f2a1f;
+    --ni: #fbaa3c;
+    --ni-soft: #2e2110;
+    --poor: #f87171;
+    --poor-soft: #2e1414;
+    --na: #63636b;
+    --na-soft: #18181c;
+    --track: #26262b;
+    --lab: #a1a1aa;
+    --lab-soft: #1e1e23;
+    --field: #22c3e6;
+    --field-soft: #0d2730;
+    --skeleton: #1c1c21;
+    --skeleton-shine: #26262c;
+  }
+}
+
+/* No-JavaScript fallback: no data-theme, so follow the OS. Must match the block above
+   (lib/theme-contrast.test.ts checks they are identical). */
 @media screen and (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
     color-scheme: dark;
 
     --background: #09090b;
