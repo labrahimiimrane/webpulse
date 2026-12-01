@@ -90,6 +90,7 @@ For a standard Next.js project. Change or remove if you're using something else.
 - Lint: `npm run lint`
 - Test: `npm test` (Vitest, single run; test files sit next to source as `*.test.ts`)
 - Test watch: `npm run test:watch`
+- Browser tests: `npm run test:browser` (Playwright, Chromium; builds and starts the production server on port 3100 itself; needs `.env.local`; first run on a new machine: `npx playwright install chromium`)
 
 Browser testing is also opt-in. Run `/tests browser` or `$tests browser` to add
 or normalize a browser harness and document its exact command as `Browser
