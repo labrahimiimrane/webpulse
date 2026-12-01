@@ -5,7 +5,6 @@ import { CircleAlert, LoaderCircle } from "lucide-react";
 import type { ProjectFormState } from "@/app/projects/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
 
 const IDLE: ProjectFormState = { status: "idle" };
 
@@ -14,7 +13,6 @@ type Props = {
   id: string;
   name: "name" | "url";
   label: string;
-  hideLabel?: boolean;
   defaultValue?: string;
   placeholder?: string;
   maxLength?: number;
@@ -24,7 +22,6 @@ type Props = {
   /** Called after a successful submit (the form also resets). */
   onDone?: () => void;
   extra?: ReactNode;
-  className?: string;
 };
 
 /**
@@ -58,8 +55,8 @@ export function TextActionForm(props: Props) {
   const errorId = `${props.id}-error`;
 
   return (
-    <form ref={formRef} onSubmit={onSubmit} noValidate className={cn("space-y-2", props.className)}>
-      <label htmlFor={props.id} className={cn("text-sm font-medium", props.hideLabel && "sr-only")}>
+    <form ref={formRef} onSubmit={onSubmit} noValidate className="space-y-2">
+      <label htmlFor={props.id} className="text-sm font-medium">
         {props.label}
       </label>
       <div className="flex flex-wrap items-start gap-2">

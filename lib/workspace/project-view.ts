@@ -1,7 +1,7 @@
 // Client-safe pieces of feature 24 (projects): limits, name validation and the per-website
 // view built from the account's saved history.
 import type { HistoryEntry } from "@/lib/report/history";
-import { CATEGORY_ORDER, extractCategoryScores, type CategoryKey } from "@/lib/report/scores";
+import { extractCategoryScores, type CategoryKey } from "@/lib/report/scores";
 import type { Strategy } from "@/lib/website-url";
 
 export const PROJECT_LIMIT = 5;
@@ -67,5 +67,3 @@ export function latestBySite(entries: HistoryEntry[], urls: string[]): SiteView[
     return { url, devices };
   });
 }
-
-export { CATEGORY_ORDER };
