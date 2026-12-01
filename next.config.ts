@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   experimental: {
     agentFeedback: true,
     // Seconds a 'use cache' fill may run on the dev server. Must stay above the PageSpeed
