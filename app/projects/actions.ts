@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { parseWebsiteUrl } from "@/lib/website-url";
 import { isProjectId, parseProjectName, PROJECT_MESSAGES } from "@/lib/workspace/project-view";
 import { addSite, createProject as createProjectRow, deleteProject as deleteProjectRow, removeSite, renameProject as renameProjectRow } from "@/lib/workspace/projects";
+import { errorCode } from "@/lib/utils";
 
 // Projects for the signed-in user. The user always comes from the Clerk session, never from
 // the form; ids and text from the browser are validated here. Errors are logged with a code only.
@@ -15,8 +16,7 @@ export type ProjectFormState =
   | { status: "error"; field?: "name" | "url"; message: string };
 
 function fail(error: unknown): ProjectFormState {
-  const code = typeof error === "object" && error !== null && "code" in error ? String(error.code) : "unknown";
-  console.error(`Project change failed (code: ${code}).`);
+  console.error(`Project change failed (code: ${errorCode(error)}).`);
   return { status: "error", message: PROJECT_MESSAGES.unexpected };
 }
 

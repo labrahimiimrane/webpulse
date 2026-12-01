@@ -5,6 +5,7 @@ import { after, connection } from "next/server";
 import type { PsiResponse } from "@/lib/pagespeed/schema";
 import type { Strategy } from "@/lib/website-url";
 import { saveAnalysis } from "./saved-analyses";
+import { errorCode } from "@/lib/utils";
 
 /**
  * When the request is signed in, saves this server-side analysis to the account after the
@@ -21,8 +22,7 @@ export async function saveReportToAccount(input: { url: string; strategy: Strate
     try {
       await saveAnalysis(userId, input, "manual");
     } catch (error) {
-      const code = typeof error === "object" && error !== null && "code" in error ? String(error.code) : "unknown";
-      console.error(`Saving an analysis to the account failed (code: ${code}).`);
+      console.error(`Saving an analysis to the account failed (code: ${errorCode(error)}).`);
     }
   });
 }

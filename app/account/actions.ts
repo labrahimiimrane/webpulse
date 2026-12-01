@@ -4,6 +4,7 @@ import { auth } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
 import { parseWebsiteUrl, type Strategy } from "@/lib/website-url";
 import { addMonitor as addMonitorRow, MONITOR_SITE_LIMIT, removeMonitor as removeMonitorRows } from "@/lib/workspace/monitors";
+import { errorCode } from "@/lib/utils";
 
 // Monitored websites for the signed-in user. The user always comes from the Clerk session,
 // never from the form. Errors are logged with a code only.
@@ -28,8 +29,7 @@ const MONITOR_MESSAGES = {
 } as const;
 
 function logFailure(error: unknown) {
-  const code = typeof error === "object" && error !== null && "code" in error ? String(error.code) : "unknown";
-  console.error(`Monitor change failed (code: ${code}).`);
+  console.error(`Monitor change failed (code: ${errorCode(error)}).`);
 }
 
 export async function addMonitor(_previous: AddMonitorState, formData: FormData): Promise<AddMonitorState> {

@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/card";
 import { SHARE_DAYS, SHARE_LIMIT } from "@/lib/workspace/share-view";
 import { listShares, type ShareListItem } from "@/lib/workspace/shares";
 import { SharedLinkRow } from "./SharedLinkRow";
+import { errorCode } from "@/lib/utils";
 
 /** The signed-in user's active share links on /account. */
 export async function SharedLinksSection({ userId }: { userId: string }) {
@@ -12,8 +13,7 @@ export async function SharedLinksSection({ userId }: { userId: string }) {
   try {
     links = await listShares(userId, new Date());
   } catch (error) {
-    const code = typeof error === "object" && error !== null && "code" in error ? String(error.code) : "unknown";
-    console.error(`Share links failed to load (code: ${code}).`);
+    console.error(`Share links failed to load (code: ${errorCode(error)}).`);
     links = null;
   }
 

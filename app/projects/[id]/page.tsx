@@ -12,6 +12,7 @@ import { listMonitors } from "@/lib/workspace/monitors";
 import { latestBySite, PROJECT_MESSAGES, PROJECT_SITE_LIMIT, type SiteView } from "@/lib/workspace/project-view";
 import { getProject, type ProjectDetail } from "@/lib/workspace/projects";
 import { listAnalyses } from "@/lib/workspace/saved-analyses";
+import { errorCode } from "@/lib/utils";
 
 // The project name stays out of the title, so it never ends up in browser history titles
 // shared by mistake; the page is noindex like the rest of the workspace.
@@ -37,8 +38,7 @@ async function load(userId: string, id: string): Promise<Loaded | null | "error"
     for (const m of monitors) monitored.set(m.url, [...(monitored.get(m.url) ?? []), m.strategy]);
     return { project, sites: latestBySite(entries, project.sites), monitored };
   } catch (error) {
-    const code = typeof error === "object" && error !== null && "code" in error ? String(error.code) : "unknown";
-    console.error(`Project failed to load (code: ${code}).`);
+    console.error(`Project failed to load (code: ${errorCode(error)}).`);
     return "error";
   }
 }

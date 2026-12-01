@@ -8,6 +8,7 @@ import { ProjectRow } from "@/components/projects/ProjectRow";
 import { Card } from "@/components/ui/card";
 import { PROJECT_LIMIT } from "@/lib/workspace/project-view";
 import { listProjects, type ProjectSummary } from "@/lib/workspace/projects";
+import { errorCode } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Projects", robots: { index: false, follow: false } };
 
@@ -20,8 +21,7 @@ async function ProjectsList() {
   try {
     projects = await listProjects(userId);
   } catch (error) {
-    const code = typeof error === "object" && error !== null && "code" in error ? String(error.code) : "unknown";
-    console.error(`Projects failed to load (code: ${code}).`);
+    console.error(`Projects failed to load (code: ${errorCode(error)}).`);
     projects = null;
   }
 

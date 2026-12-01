@@ -4,6 +4,7 @@ import { auth } from "@clerk/nextjs/server";
 import type { HistoryEntry } from "@/lib/report/history";
 import type { StoreResult } from "@/lib/report/history-store";
 import { clearAnalyses, deleteAnalysis, getAnalysis, isAnalysisId, listAnalyses } from "@/lib/workspace/saved-analyses";
+import { errorCode } from "@/lib/utils";
 
 // The signed-in user's saved analyses. The user always comes from the Clerk session, never
 // from arguments. Signed out, or when the database fails, every action answers { ok: false },
@@ -16,8 +17,7 @@ async function asUser<T>(fn: (userId: string) => Promise<T>): Promise<StoreResul
     if (!userId) return { ok: false };
     return { ok: true, value: await fn(userId) };
   } catch (error) {
-    const code = typeof error === "object" && error !== null && "code" in error ? String(error.code) : "unknown";
-    console.error(`Account history request failed (code: ${code}).`);
+    console.error(`Account history request failed (code: ${errorCode(error)}).`);
     return { ok: false };
   }
 }

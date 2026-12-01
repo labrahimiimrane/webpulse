@@ -4,6 +4,7 @@ import { auth } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
 import { SHARE_MESSAGES } from "@/lib/workspace/share-view";
 import { createShare } from "@/lib/workspace/shares";
+import { errorCode } from "@/lib/utils";
 
 export type ShareLinkResult = { ok: true; path: string; expiresAt: string } | { ok: false; message: string };
 
@@ -21,8 +22,7 @@ export async function createShareLink(analysisId: string): Promise<ShareLinkResu
     revalidatePath("/account");
     return result;
   } catch (error) {
-    const code = typeof error === "object" && error !== null && "code" in error ? String(error.code) : "unknown";
-    console.error(`Share link creation failed (code: ${code}).`);
+    console.error(`Share link creation failed (code: ${errorCode(error)}).`);
     return { ok: false, message: SHARE_MESSAGES.unexpected };
   }
 }

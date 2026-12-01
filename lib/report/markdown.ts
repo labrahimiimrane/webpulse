@@ -1,4 +1,4 @@
-// Tiny, safe inline Markdown for Lighthouse descriptions: only [label](https://…) links
+// Tiny, safe inline Markdown for Lighthouse descriptions: only [label](https URL) links
 // and `code`. Output is data for React; never HTML. Pure and client-safe.
 
 export type InlineNode =
@@ -15,11 +15,6 @@ export function parseSafeHttpsUrl(href: string): URL | null {
   } catch {
     return null;
   }
-}
-
-/** True only for absolute https: URLs. */
-export function isSafeHttpsUrl(href: string): boolean {
-  return parseSafeHttpsUrl(href) !== null;
 }
 
 export function parseInlineMarkdown(input: string): InlineNode[] {

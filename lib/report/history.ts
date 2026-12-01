@@ -130,10 +130,6 @@ export function addHistoryEntry(list: HistoryEntry[], entry: HistoryEntry): Hist
   return [entry, ...list].slice(0, HISTORY_LIMIT);
 }
 
-export function removeHistoryEntry(list: HistoryEntry[], id: string): HistoryEntry[] {
-  return list.filter((item) => item.id !== id);
-}
-
 /**
  * The History list view: every manual analysis, plus only the newest automatic (monitor) run per
  * website and device. Trends keep using the full list. Input and output are newest first.

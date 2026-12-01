@@ -10,7 +10,6 @@ import {
   HISTORY_LIMIT,
   historyKey,
   parseHistoryEntry,
-  removeHistoryEntry,
   sortHistory,
   toHistorySnapshot,
   type HistoryEntry,
@@ -138,10 +137,6 @@ describe("history list", () => {
     expect(list).toHaveLength(HISTORY_LIMIT);
     expect(list[0].id).toBe(uuid(HISTORY_LIMIT + 3));
     expect(list.map((e) => e.id)).not.toContain(uuid(1));
-  });
-
-  it("removes by id", () => {
-    expect(removeHistoryEntry([entry(1), entry(2)], uuid(1)).map((e) => e.id)).toEqual([uuid(2)]);
   });
 
   it("sorts by savedAt, newest first", () => {

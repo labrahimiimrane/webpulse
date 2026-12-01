@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isSafeHttpsUrl, parseInlineMarkdown } from "./markdown";
+import { parseInlineMarkdown, parseSafeHttpsUrl } from "./markdown";
 
 const DOC = "https://developer.chrome.com/docs/lighthouse/performance/uses-responsive-images/";
 
@@ -128,7 +128,7 @@ describe("parseInlineMarkdown - canonical hrefs (F-04)", () => {
   });
 });
 
-describe("isSafeHttpsUrl", () => {
+describe("parseSafeHttpsUrl", () => {
   it.each([
     ["https://a.dev", true],
     ["HTTPS://A.DEV", true],
@@ -138,6 +138,6 @@ describe("isSafeHttpsUrl", () => {
     ["//a.dev", false],
     ["", false],
   ])("%j -> %s", (href, safe) => {
-    expect(isSafeHttpsUrl(href)).toBe(safe);
+    expect(parseSafeHttpsUrl(href) !== null).toBe(safe);
   });
 });

@@ -12,6 +12,7 @@ import { psiResponseSchema } from "@/lib/pagespeed/schema";
 import { formatAnalysisDate } from "@/lib/report/format";
 import { parseWebsiteUrl } from "@/lib/website-url";
 import { getActiveShare } from "@/lib/workspace/shares";
+import { errorCode } from "@/lib/utils";
 
 // Public, read-only. noindex keeps shared reports out of search; no-referrer keeps the token
 // in this URL from leaking to the documentation sites the report links to.
@@ -31,8 +32,7 @@ async function SharedReport({ params }: { params: Promise<{ token: string }> }) 
   try {
     share = await getActiveShare(token, new Date());
   } catch (error) {
-    const code = typeof error === "object" && error !== null && "code" in error ? String(error.code) : "unknown";
-    console.error(`Shared report failed to load (code: ${code}).`);
+    console.error(`Shared report failed to load (code: ${errorCode(error)}).`);
     return (
       <p role="alert" className="text-sm text-poor">
         This shared report couldn&apos;t be loaded. Try again in a moment.

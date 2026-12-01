@@ -7,6 +7,7 @@ import { MONITOR_SITE_LIMIT } from "@/lib/report/history";
 import { listMonitors, type MonitorView } from "@/lib/workspace/monitors";
 import { AddMonitorForm } from "./AddMonitorForm";
 import { RemoveMonitorButton } from "./RemoveMonitorButton";
+import { errorCode } from "@/lib/utils";
 
 function LastCheck({ monitor }: { monitor: MonitorView }) {
   if (!monitor.lastRunAt || !monitor.lastStatus) {
@@ -41,8 +42,7 @@ export async function MonitorsSection({ userId }: { userId: string }) {
   try {
     monitors = await listMonitors(userId);
   } catch (error) {
-    const code = typeof error === "object" && error !== null && "code" in error ? String(error.code) : "unknown";
-    console.error(`Monitored websites failed to load (code: ${code}).`);
+    console.error(`Monitored websites failed to load (code: ${errorCode(error)}).`);
     monitors = null;
   }
 
