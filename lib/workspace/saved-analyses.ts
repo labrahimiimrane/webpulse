@@ -55,9 +55,10 @@ export function rowToEntry(row: Row): HistoryEntry | null {
 
 /**
  * Saves one analysis to the account. The same analysis (URL + device + PSI fetch time) is
- * stored once and keeps its original id and save time. Then the matching retention limit is
- * applied: the newest ACCOUNT_HISTORY_LIMIT manual analyses, or the newest MONITOR_RUNS_KEPT
- * monitor runs for this website and device. One source never trims the other.
+ * stored once and keeps its original id and save time. A manual save then trims to the newest
+ * ACCOUNT_HISTORY_LIMIT manual analyses. A monitor run is only inserted: the cron applies
+ * trimMonitorHistory once the run is known to be kept, so a run discarded because its monitor
+ * was removed mid-check never costs an older run. One source never trims the other.
  */
 export async function saveAnalysis(
   clerkUserId: string,
@@ -79,12 +80,17 @@ export async function saveAnalysis(
   // timeout and rolled the save back. If the trim fails, lists still cap what they show and
   // the next save trims again.
   await db.savedAnalysis.createMany({ data: [data], skipDuplicates: true });
-  if (source === "monitor") {
-    await db.$executeRaw(trimMonitorRuns(clerkUserId, input.url, input.strategy));
-    await db.$executeRaw(trimMonitorAccount(clerkUserId));
-  } else {
-    await db.$executeRaw(trimToLimit(clerkUserId));
-  }
+  if (source === "manual") await db.$executeRaw(trimToLimit(clerkUserId));
+}
+
+/**
+ * Monitor retention for one kept run: the newest MONITOR_RUNS_KEPT runs for this website and
+ * device, then the account's MONITOR_ACCOUNT_LIMIT across every website. Never touches manual rows.
+ */
+export async function trimMonitorHistory(clerkUserId: string, url: string, strategy: Strategy): Promise<void> {
+  const db = getDb();
+  await db.$executeRaw(trimMonitorRuns(clerkUserId, url, strategy));
+  await db.$executeRaw(trimMonitorAccount(clerkUserId));
 }
 
 /** Deletes all but the account's newest MONITOR_ACCOUNT_LIMIT monitor runs across every website. */

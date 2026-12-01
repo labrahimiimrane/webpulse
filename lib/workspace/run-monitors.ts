@@ -22,6 +22,8 @@ export type RunMonitorsDeps = {
   ) => Promise<boolean>;
   /** Removes a just-saved run whose monitor turned out to be gone (removed, or account deleted). */
   discard: (clerkUserId: string, url: string, strategy: Strategy, analyzedAt: string) => Promise<void>;
+  /** Applies monitor retention after a run is kept (never before, so a discarded run costs nothing). */
+  trim: (clerkUserId: string, url: string, strategy: Strategy) => Promise<void>;
   toSnapshot: (psi: PsiResponse) => PsiResponse;
   /** Milliseconds since the epoch; injected so tests control time. */
   now: () => number;
@@ -53,7 +55,8 @@ export type RunSummary = {
  * failure records only the PageSpeed error kind. If the save itself fails, the monitor is
  * left due (no recordRun), so the next run retries it. If recordRun finds the monitor gone
  * (removed, or its account deleted while the check ran), the saved run is discarded again so
- * nothing is left behind for an account that no longer exists.
+ * nothing is left behind for an account that no longer exists. Retention (trimMonitorHistory)
+ * runs only after a run is kept, so a discarded run never deletes an older one.
  */
 export async function runDueMonitors(deps: RunMonitorsDeps, options: RunMonitorsOptions): Promise<RunSummary> {
   const start = deps.now();
@@ -82,6 +85,8 @@ export async function runDueMonitors(deps: RunMonitorsDeps, options: RunMonitors
         await deps.save(monitor.clerkUserId, { url: monitor.url, strategy: monitor.strategy, snapshot }, "monitor");
         if (await deps.record(monitor, { ok: true }, at)) {
           summary.saved += 1;
+          // A failed trim is retried by the next monitor save; the list queries cap what they show.
+          await deps.trim(monitor.clerkUserId, monitor.url, monitor.strategy).catch(() => {});
         } else {
           await deps.discard(monitor.clerkUserId, monitor.url, monitor.strategy, snapshot.lighthouseResult.fetchTime);
         }

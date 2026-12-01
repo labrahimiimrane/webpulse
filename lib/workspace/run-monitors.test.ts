@@ -21,6 +21,7 @@ function deps(overrides: Partial<RunMonitorsDeps> = {}) {
     save: vi.fn(async () => {}),
     record: vi.fn(async () => true),
     discard: vi.fn(async () => {}),
+    trim: vi.fn(async () => {}),
     toSnapshot: vi.fn((p) => p),
     now: () => clock,
   };
@@ -105,6 +106,43 @@ describe("runDueMonitors", () => {
     expect(await runDueMonitors(d, { budgetMs: 60_000 })).toMatchObject({ saved: 0, failed: 1 });
     expect(d.save).not.toHaveBeenCalled();
     expect(d.discard).not.toHaveBeenCalled();
+  });
+
+  it("trims each kept run's website and device after recording it", async () => {
+    const { d } = deps({ listDue: vi.fn(async () => monitors(1)) });
+    expect(await runDueMonitors(d, { budgetMs: 60_000 })).toMatchObject({ saved: 1, failed: 0 });
+    expect(d.trim).toHaveBeenCalledTimes(1);
+    expect(d.trim).toHaveBeenCalledWith("user_0", "https://s0.com/", "mobile");
+    expect(vi.mocked(d.record).mock.invocationCallOrder[0]).toBeLessThan(vi.mocked(d.trim).mock.invocationCallOrder[0]);
+  });
+
+  it("never trims when the run is discarded, so no older run is lost", async () => {
+    const { d } = deps({ listDue: vi.fn(async () => monitors(1)), record: vi.fn(async () => false) });
+    await runDueMonitors(d, { budgetMs: 60_000 });
+    expect(d.discard).toHaveBeenCalledTimes(1);
+    expect(d.trim).not.toHaveBeenCalled();
+  });
+
+  it("keeps a run counted as saved when the trim fails", async () => {
+    const { d } = deps({
+      listDue: vi.fn(async () => monitors(1)),
+      trim: vi.fn(async () => {
+        throw new Error("db down");
+      }),
+    });
+    expect(await runDueMonitors(d, { budgetMs: 60_000 })).toEqual({ checked: 1, saved: 1, failed: 0, skipped: 0, stoppedEarly: false });
+  });
+
+  it("neither records nor trims when the save fails", async () => {
+    const { d } = deps({
+      listDue: vi.fn(async () => monitors(1)),
+      save: vi.fn(async () => {
+        throw new Error("db down");
+      }),
+    });
+    expect(await runDueMonitors(d, { budgetMs: 60_000 })).toMatchObject({ saved: 0, failed: 1 });
+    expect(d.record).not.toHaveBeenCalled();
+    expect(d.trim).not.toHaveBeenCalled();
   });
 
   it("does nothing when no monitors are due", async () => {

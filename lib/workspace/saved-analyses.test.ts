@@ -21,6 +21,7 @@ const {
   rowToEntry,
   saveAnalysis,
   trimMonitorAccount,
+  trimMonitorHistory,
   trimMonitorRuns,
   trimToLimit,
 } =
@@ -86,10 +87,15 @@ describe("saveAnalysis source", () => {
     expect(db.$executeRaw.mock.calls[0][0].sql).toContain(`"source" = 'manual'`);
   });
 
-  it("saves a monitor run and trims that website and device's monitor runs only", async () => {
+  it("saves a monitor run without trimming (the cron trims once the run is kept)", async () => {
     db.savedAnalysis.createMany.mockResolvedValue({ count: 1 });
     await saveAnalysis(USER, { url: "https://example.com/", strategy: "desktop", snapshot }, "monitor");
     expect(db.savedAnalysis.createMany.mock.calls[0][0].data[0].source).toBe("monitor");
+    expect(db.$executeRaw).not.toHaveBeenCalled();
+  });
+
+  it("trimMonitorHistory trims that website and device's monitor runs only", async () => {
+    await trimMonitorHistory(USER, "https://example.com/", "desktop");
     const trim = db.$executeRaw.mock.calls[0][0];
     expect(trim.sql).toContain(`"source" = 'monitor'`);
     expect(trim.sql).not.toContain(`'manual'`);
@@ -99,9 +105,9 @@ describe("saveAnalysis source", () => {
 
 describe("monitor account cap", () => {
   it("trims the site's runs, then the account's automatic runs to the overall cap, never manual rows", async () => {
-    db.savedAnalysis.createMany.mockResolvedValue({ count: 1 });
-    await saveAnalysis(USER, { url: "https://example.com/", strategy: "mobile", snapshot }, "monitor");
+    await trimMonitorHistory(USER, "https://example.com/", "mobile");
     expect(db.$executeRaw).toHaveBeenCalledTimes(2);
+    expect(db.$executeRaw.mock.calls[0][0].sql).toContain(`"url" =`);
     const account = db.$executeRaw.mock.calls[1][0];
     expect(account.sql).toContain(`"source" = 'monitor'`);
     expect(account.sql).not.toContain(`'manual'`);

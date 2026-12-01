@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const runDueMonitors = vi.fn();
 vi.mock("@/lib/workspace/run-monitors", () => ({ runDueMonitors: (...args: unknown[]) => runDueMonitors(...args) }));
 vi.mock("@/lib/workspace/monitors", () => ({ listDueMonitors: vi.fn(), recordRun: vi.fn() }));
-vi.mock("@/lib/workspace/saved-analyses", () => ({ saveAnalysis: vi.fn(), deleteMonitorRun: vi.fn() }));
+vi.mock("@/lib/workspace/saved-analyses", () => ({ saveAnalysis: vi.fn(), deleteMonitorRun: vi.fn(), trimMonitorHistory: vi.fn() }));
 vi.mock("@/lib/pagespeed/client", () => ({ runPageSpeed: vi.fn() }));
 
 const { GET } = await import("./route");
