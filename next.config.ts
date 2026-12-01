@@ -4,6 +4,9 @@ const nextConfig: NextConfig = {
   /* config options here */
   experimental: {
     agentFeedback: true,
+    // Seconds a 'use cache' fill may run on the dev server. Must stay above the PageSpeed
+    // client's 60 s timeout, so a slow analysis ends as the timeout card, not a cache error.
+    useCacheTimeout: 70,
   },
   cacheComponents: true,
   partialPrefetching: true,
