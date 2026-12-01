@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Activity } from "lucide-react";
 import { Container } from "@/components/layout/Container";
 import { AuthControls } from "./AuthControls";
+import { MobileNav } from "./MobileNav";
 
 const NAV_LINK =
   "rounded-sm transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none";
@@ -19,17 +20,19 @@ export function SiteHeader() {
           </span>
           WebPulse
         </Link>
-        <nav aria-label="Main" className="flex items-center gap-4 text-sm whitespace-nowrap text-muted-foreground sm:gap-6">
-          <Link href="/#how-it-works" className={NAV_LINK}>
+        <nav aria-label="Main" className="flex items-center gap-3 text-sm whitespace-nowrap text-muted-foreground sm:gap-6">
+          {/* Below md these links move into the burger menu (MobileNav). */}
+          <Link href="/#how-it-works" className={`${NAV_LINK} hidden md:inline`}>
             How it works
           </Link>
-          <Link href="/#features" className={NAV_LINK}>
+          <Link href="/#features" className={`${NAV_LINK} hidden md:inline`}>
             Features
           </Link>
-          <Link href="/history" className={NAV_LINK}>
+          <Link href="/history" className={`${NAV_LINK} hidden md:inline`}>
             History
           </Link>
           <AuthControls />
+          <MobileNav />
         </nav>
       </Container>
     </header>

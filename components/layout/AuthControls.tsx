@@ -25,7 +25,8 @@ export function AuthControls() {
         </Link>
       </Show>
       <Show when="signed-in">
-        <Link href="/projects" className={NAV_LINK}>
+        {/* Below md, Projects is in the burger menu instead. */}
+        <Link href="/projects" className={`${NAV_LINK} hidden md:inline`}>
           Projects
         </Link>
         <UserButton>
