@@ -111,14 +111,6 @@
 **Suggested fix:** Through the normal spec-revision path, record the shipped signatures and return shapes in Data / contracts, or have the user accept the drift. A spec edit changes the spec hash and needs a new review request. No current requirement is lost.
 **Resolution:**
 
-### F-29 [P2] unverified - Production `/shared/<token>` shell carries no noindex or no-referrer tags; they arrive only in the streamed resume
-
-**File:** app/shared/[token]/page.tsx:18
-**Found:** 2026-11-30 by /audit independent (scope: current; lenses: security, quality)
-**Why it matters:** `npm run build` prerenders a static shell for `/shared/[token]` (`.next/server/app/shared/[token].html`, `.meta` status 200) that contains no `<title>`, no `<meta name="robots">` and no `<meta name="referrer">`, because Cache Components defers metadata for a dynamic-param route to the request-time resume (the same happens for `/projects/[id]`, while static `/history` and `/account` shells carry their noindex tags). The spec's noindex and no-referrer guarantees were verified only in the dev browser, and the Implementation notes already accept HTTP 200 for unavailable links, so noindex is the only signal keeping unavailable or valid shared pages out of search indexes. Whether the production response places these tags in `<head>` (or at all for bots) was not observed. Mitigations already present: `robots.txt` disallows `/shared`, and the browser default `strict-origin-when-cross-origin` policy strips the token path from cross-origin Referer headers.
-**Suggested fix:** Verify a real `/shared/<token>` response under `next start`, or make both guarantees independent of streaming by returning `X-Robots-Tag: noindex, nofollow` and `Referrer-Policy: no-referrer` for `/shared/:path*` from `headers()` in `next.config.ts`. Keep the metadata export. No current requirement is lost.
-**Resolution:**
-
 ### F-30 [P3] open - Spec places `newShareToken()` in the client-safe module, but it ships in the server-only data layer
 
 **File:** blueprint/context/current-feature.md:136
