@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { safeReturnPath } from "@/lib/auth/return-url";
+import { runAttempt, runGuarded, type AuthResult } from "./auth-request";
 import { cn } from "@/lib/utils";
 
 /** Mirrors the Clerk instance's password rule so the hint matches what the server enforces. */
@@ -57,12 +58,6 @@ export function useFocusFirstError(trigger: number) {
   return formRef;
 }
 
-/** What every Clerk custom-flow call resolves to. */
-export type AuthResult = { error: { longMessage?: string; message: string } | null };
-
-/** Shown when a call throws instead of returning an error (offline, blocked script). */
-export const AUTH_UNEXPECTED = "Something went wrong. Check your connection and try again.";
-
 /**
  * Request state shared by the sign-in and sign-up forms: the last Clerk error, a form-level
  * notice, the busy flag, and focus on the first error after each failure.
@@ -90,28 +85,9 @@ export function useAuthRequest(fetchStatus: "idle" | "fetching") {
     setNotice(null);
   }
 
-  async function attempt(action: () => Promise<AuthResult>): Promise<boolean> {
-    clear();
-    const { error } = await action();
-    if (error) {
-      fail(null, error);
-      return false;
-    }
-    return true;
-  }
-
-  async function guarded(work: () => Promise<boolean | void>) {
-    if (busy) return;
-    setPending(true);
-    let leaving = false;
-    try {
-      leaving = (await work()) === true;
-    } catch {
-      fail(AUTH_UNEXPECTED);
-    } finally {
-      if (!leaving) setPending(false);
-    }
-  }
+  // The logic lives in auth-request.ts (unit-tested); this hook only supplies the state.
+  const attempt = (action: () => Promise<AuthResult>) => runAttempt({ clear, fail }, action);
+  const guarded = (work: () => Promise<boolean | void>) => runGuarded({ isBusy: () => busy, setPending, fail }, work);
 
   return { busy, lastError, notice, formRef, fail, clear, attempt, guarded };
 }
