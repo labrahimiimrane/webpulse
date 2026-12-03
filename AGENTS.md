@@ -81,9 +81,6 @@ explicit-only `autopilot` and `continuous`.
 
 ## Commands
 
-<!-- blueprint:onboarding-required -->
-For a standard Next.js project. Change or remove if you're using something else.
-
 - Dev server: `npm run dev` (http://localhost:3000)
 - Build: `npm run build`
 - Production server: `npm run start`
